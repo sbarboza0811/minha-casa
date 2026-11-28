@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Minha Casa",
-  "short_name": "Minha Casa",
+  "name": "Casa do Samuel",
+  "short_name": "Casa do Samuel",
   "description": "Projeto da reforma, plantas 2D e 3D e pontos de instalação.",
   "start_url": "./",
   "scope": "./",
