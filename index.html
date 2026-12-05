@@ -482,7 +482,7 @@ function stairLed3(edges){
   // at the top of the solid riser, down-facing rather than a visible front strip.
   const back=e.solid?.003:-.024,front=e.solid?.012:-.014;
   const stripMat=new THREE.MeshBasicMaterial({color:0xffe8ca,toneMapped:false,side:THREE.FrontSide});
-  quad([p(margin,back,y),p(len-margin,back,y),p(len-margin,front,y),p(margin,front,y)],null,stripMat,'LED 3000 K · difusor inferior oculto');
+  quad([p(margin,back,y),p(margin,front,y),p(len-margin,front,y),p(len-margin,back,y)],null,stripMat,'LED 3000 K · difusor inferior oculto');
   const fade=e.solid?.22:.23,low=e.low+.0015;
   const poly=e.receiver||[p(0,0,low),p(len,0,low),p(len,fade,low),p(0,fade,low)].map(v=>[v[0],v[2]]);
   const points=poly.map(([x,z])=>[x,low,z]);
