@@ -1,4 +1,4 @@
-const CACHE='minha-casa-pwa-v152';const ROOT=new URL('./',self.location.href).href;
+const CACHE='minha-casa-pwa-v153';const ROOT=new URL('./',self.location.href).href;
 const files=['index.html','casa143.js','manifest.webmanifest','icon-192.svg','icon-512.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(files.map(p=>new Request(ROOT+p,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('minha-casa-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
