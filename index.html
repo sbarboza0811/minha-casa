@@ -600,7 +600,7 @@ for(const [z,d,depth,body] of [[wall,.60,.60,.599],[wall+.60,2.56-wall-.60,.65,.
 box(wall,2.56,.65,.64,PEN_LOW-PEN_STONE,PEN_STONE,stone);
 for(const m of cab.west){if(m.kind==='corner')continue;{const service=m.z===1.56?'sink':m.z<1.06?'filter':'';cabinetShell3(box,wall,m.z,.615,m.d,.10,PEN_LOW-PEN_STONE-.10,wood,'x+',service==='sink'?0:m.kind==='doors'?1:0,service?'none':m.kind==='doors'?'goods':'none',service)}kitchenFrontX(box,wall+.620,m.z,m.d,.10,PEN_LOW-PEN_STONE-.10,m.kind,wood)}
  cornerBase3(box,wall,bot,wood);
-// Close the blind lower corner between the west and north runs. No door or drawer at the junction.
+// The corner interior is shared with the coffee cabinet; its accessible door opens toward the aisle.
 northCorner3(box,false,wood);
 fridgeInterior3(box,FRIDGE_X,wall+.05,.912,.654,1.78);fridgeDoors3(box,FRIDGE_X,wall+.05,.912,.654,1.78);
 box(wall+.6,wall,CAFE_W,.6,PEN_LOW-PEN_STONE,PEN_STONE,stone);cabinetShell3(box,FRIDGE_NICHE_END,wall,left-FRIDGE_NICHE_END,.579,.10,PEN_LOW-PEN_STONE-.10,wood,'z+',0,'none');box(FRIDGE_NICHE_END,wall,left-FRIDGE_NICHE_END,.6,PEN_LOW-PEN_STONE,PEN_STONE,stone);
@@ -612,7 +612,7 @@ const cab=kitchenCabinetLayout();
 for(const m of cab.upperWest)for(const y of [[1.47,.78],[2.25,.45]])cabinetShell3(box,wall,m.z,.33,m.d,y[0],y[1],CAB_SAND,'x+',y[1]>.5?1:0,'dishes');
 for(const m of cab.upperWest)for(const y of [[1.47,.78],[2.25,.45]])kitchenFrontX(box,wall+.33,m.z,m.d,y[0],y[1],'doors',CAB_SAND);
 northCorner3(box,true,CAB_SAND);
-// Upper return lies behind the projecting tower: use open shelves rather than a door at this blind corner.
+// Return doors open independently in the clear aisle, outside the tower footprint.
 upperRearCorner3(box,CAB_SAND);
 for(const m of cab.north){if(m.w>.02&&m.name!=='Café'){for(const y of [[1.47,.78],[2.25,.45]])cabinetShell3(box,m.x,wall,m.w,.33,y[0],y[1],CAB_SAND,'z+',1,'goods');for(const y of [[1.47,.78],[2.25,.45]])kitchenStraightFront(box,'z',wall+.33,m.x,m.w,y[0],y[1],'single',CAB_SAND)}}
 for(const y of [[2,.25],[2.25,.45]])cabinetShell3(box,FRIDGE_NICHE_X,wall,1.10,.33,y[0],y[1],CAB_SAND,'z+',0,'goods');
@@ -2308,12 +2308,13 @@ for(const [z,d] of [[w,2.56-w],[3.20,bot-3.20]])sink.push(obj(p.K-z-d,.015,d,.08
 for(const m of cab.west)if(m.kind!=='corner')for(const q of kitchenFrontPieces(m.z,m.d,.10,PEN_LOW-PEN_STONE-.10,m.kind))sink.push(obj(p.K-q.u-q.w,q.y,q.w,q.h,CAB_WOOD,'cab'));{const c=cornerBaseSpec();for(const q of kitchenFrontPieces(c.z+.018,c.faceZ-c.z-.050,c.y,c.h,'single'))sink.push(obj(p.K-q.u-q.w,q.y,q.w,q.h,CAB_WOOD,'cab'));}
 sink.push(obj(p.K-3.20,0,.64,.845,'#bac3c8','appliance'),obj(p.K-3.20,PEN_LOW-PEN_STONE,.64,PEN_STONE,'#222325'),obj(p.K-2.56,PEN_LOW,1,.012,'#aab7bf'),obj(p.K-2.06-.025,PEN_LOW,.045,.25,'#aab7bf'));
 for(const m of cab.upperWest)for(const y of [[1.47,.78],[2.25,.45]])for(const q of kitchenFrontPieces(m.z,m.d,y[0],y[1],'doors'))sink.push(obj(p.K-q.u-q.w,q.y,q.w,q.h,CAB_SAND,'cab'));
-for(const m of cab.north){fridge.push(obj(m.x,.015,m.w,.085,'#27292a','cab'),obj(m.x,PEN_LOW-PEN_STONE,m.w,PEN_STONE,'#222325'));for(const q of kitchenFrontPieces(m.name==='Café'?w+.665:m.x+Math.min(.065,m.w/4),m.name==='Café'?CAFE_W-.110:m.w-2*Math.min(.065,m.w/4),.10,PEN_LOW-PEN_STONE-.10,m.name==='Café'?'single':'drawers'))fridge.push(obj(q.u,q.y,q.w,q.h,CAB_WOOD,'cab'));for(const y of [[1.47,.78],[2.25,.45]])for(const q of kitchenFrontPieces(m.x+Math.min(.065,m.w/4),m.w-2*Math.min(.065,m.w/4),y[0],y[1],'single'))fridge.push(obj(q.u,q.y,q.w,q.h,CAB_SAND,'cab'))}
+for(const m of cab.north){fridge.push(obj(m.x,.015,m.w,.085,'#27292a','cab'),obj(m.x,PEN_LOW-PEN_STONE,m.w,PEN_STONE,'#222325'));for(const q of kitchenFrontPieces(m.name==='Café'?w+.665:m.x+Math.min(.065,m.w/4),m.name==='Café'?CAFE_W-.110:m.w-2*Math.min(.065,m.w/4),.10,PEN_LOW-PEN_STONE-.10,m.name==='Café'?'single':'drawers'))fridge.push(obj(q.u,q.y,q.w,q.h,CAB_WOOD,'cab'));for(const y of [[1.47,.78],[2.25,.45]])for(const q of kitchenFrontPieces(m.name==='Café'?m.x+.006:m.x+Math.min(.065,m.w/4),m.name==='Café'?m.w-.051:m.w-2*Math.min(.065,m.w/4),y[0],y[1],'single'))fridge.push(obj(q.u,q.y,q.w,q.h,CAB_SAND,'cab'))}
 for(const y of [[1.47,.78],[2.25,.45]])for(const q of kitchenFrontPieces(w+.37,.224,y[0],y[1],'single'))fridge.push(obj(q.u,q.y,q.w,q.h,CAB_SAND,'cab'));
 fridge.push(obj(FRIDGE_X,0,.912,1.78,'#b3bec5','fridge'));for(const y of [[2,.25],[2.25,.45]])for(const q of kitchenFrontPieces(FRIDGE_NICHE_X,1.10,y[0],y[1],'doors'))fridge.push(obj(q.u,q.y,q.w,q.h,CAB_SAND,'cab'));
 tower.push(obj(R-towerX()-.65,.015,.65,.085,'#27292a','cab'),obj(R-towerX()-.625,.73,.60,.60,'#252a30','appliance'),obj(R-towerX()-.623,1.38,.595,.389,'#252a30','appliance'),obj(R-towerX(),PEN_LOW-PEN_STONE,towerReturnWidth(),PEN_STONE,'#222325'));
 for(const q of kitchenFrontPieces(R-towerX()-.65+.075,.65-.15,.10,.615,'deepdrawers'))tower.push(obj(q.u,q.y,q.w,q.h,CAB_WOOD,'cab'));
 tower.push(obj(R-towerX()-.65,1.78,.65,.47,CAB_WOOD,'cab'),obj(R-towerX()-.65,2.25,.65,.45,CAB_SAND,'cab'),obj(R-towerX(),.10,towerReturnWidth(),PEN_LOW-PEN_STONE-.10,CAB_WOOD,'cab'));
+for(const y of [[1.47,.78],[2.25,.45]])for(const q of kitchenFrontPieces(w+.39,towerX()-.075-(w+.39)-.035,y[0],y[1],'single'))tower.push(obj(R-q.u-q.w,q.y,q.w,q.h,CAB_SAND,'cab'));
 island.push(...islandWallPlan(left,top,p.IH).map(w=>obj(w.z-top,0,w.d,w.h,'#b5afa6','structure')),obj(0,PEN_LOW-PEN_STONE,p.IH,PEN_STONE,'#222325','finishes'),obj(0,PEN_LOW,p.IH,PEN_HIGH-PEN_LOW-PEN_STONE,'#222325','finishes'),obj(0,PEN_HIGH-PEN_STONE,p.IH,PEN_STONE,'#222325','finishes'),obj(p.IH-.03,0,.03,PEN_LOW-PEN_STONE,'#222325','finishes'));
 sink.push(...stationElevation('west',o=>p.K-o.z,obj));fridge.push(...stationElevation('north',o=>o.x,obj));for(const a of islandFacadeParts(left,top,p.IH)){const o=obj(a.z-top,a.y,a.d,a.h,islandCabinetColor(a.kind),'cab');o.islandFront=a.kind==='front';o.liftup=a.action==='liftup';island.push(o);}island.push(...stationElevation('island',o=>o.z-top,obj));
 // Match black bar handles in the front elevations; skip vents and toe kicks.
