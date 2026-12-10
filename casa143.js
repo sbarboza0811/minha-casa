@@ -186,21 +186,29 @@ const separateStyle=document.createElement('style');
 separateStyle.textContent=`
 body.casa-player #unifiedViewBar,body.casa-player #appNav,body.casa-player #appSheet,body.casa-player .appHeader{display:none!important}
 body:not(.casa-player) #walkOverlay{display:none!important}
+body.casa-player #floatingControls,body.casa-player #viewDrawer,body.casa-player .viewtop,body.casa-player #fullUnifiedHost,body.casa-player #elevationViewport{display:none!important}
 [data-camera="walk"][hidden],#insideWalk[hidden]{display:none!important}
+/* Do not expose the shared renderer while preparing the first-person camera. Opacity preserves its measurable layout. */
+body.casa-player-transition #appMain{opacity:0!important;pointer-events:none!important}
+#casaPlayerLoading{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:var(--app-bg,#eef1f4);color:var(--app-text,#263746);font:600 15px system-ui;text-align:center;pointer-events:auto}
+#casaPlayerLoading[hidden]{display:none!important}
 `;document.head.append(separateStyle);
+const playerLoading=document.createElement('div');playerLoading.id='casaPlayerLoading';playerLoading.hidden=true;playerLoading.setAttribute('role','status');playerLoading.setAttribute('aria-live','polite');document.body.append(playerLoading);
+function beginPlayerTransition(message='Abrindo modo jogador…'){playerLoading.textContent=message;playerLoading.hidden=false;document.body.classList.add('casa-player-transition')}
+function finishPlayerTransition(){document.body.classList.remove('casa-player-transition');playerLoading.hidden=true}
+
 const oldPlayerRoom=el('walkViewpoint').onchange;
 el('walkViewpoint').onchange=e=>{oldPlayerRoom?.(e);if(playerActive){playerRoom=e.target.value==='island'?'kitchen':e.target.value;rememberViewer()}};
 const oldPlayerWork=el('walkWorkToggle').onclick;
 el('walkWorkToggle').onclick=async()=>{await oldPlayerWork?.();if(playerActive)rememberViewer()};
 projectBar.querySelector('#casaViewerTools').onclick=()=>{toolsMenu.hidden=!toolsMenu.hidden;toolsMenu.querySelector('#casaPeriodTool').textContent='Dia / Noite · '+(casaDayPeriod==='day'?'atual: dia':'atual: noite');};
 for(const k of ['unifiedRoom','quickRoom','elevRoom','drawerRoom']){const e=el(k),prior=e.onchange;e.onchange=event=>{if(execState){go(route('exec',event.target.value,'room'));return}viewerContext='none';prior?.(event);syncProjectDisplay();rememberViewer()}}
-for(const b of document.querySelectorAll('[data-ui-view]')){const prior=b.onclick;b.onclick=async event=>{await prior?.(event);if(!viewer)return;syncProjectDisplay();rememberViewer()}}
+for(const b of document.querySelectorAll('[data-ui-view]')){const prior=b.onclick;b.onclick=async event=>{if(playerActive)return;await prior?.(event);if(!viewer)return;syncProjectDisplay();rememberViewer()}}
 for(const [k] of layerDefs){for(const id of [k,'inside_'+k]){const e=el(id),prior=e.onchange;e.onchange=event=>{prior?.(event);activeProject='custom';syncProjectDisplay()}}}
 toolsMenu.addEventListener('click',e=>{if(e.target===toolsMenu){toolsMenu.hidden=true;return}const k=e.target.closest('[data-tool]')?.dataset.tool;if(!k)return;toolsMenu.hidden=true;if(k==='close')return;if(k==='work'){go('#obra');return}if(k==='map'){go(route('casa','map'));return}if(k==='period'){setCasaDayPeriod(casaDayPeriod==='day'?'night':'day');return}if(k==='home'){returnToModel();return}if(k==='points'){go(route('casa','points',uiRoom));return}if(k==='layers'||k==='legend'){setBottom(k);return}if(k==='view-options'){if(uiView==='2d'||uiView==='3d')openViewDrawer(true);else setBottom('layers');return}if(k==='network'){go(route('viewer',uiRoom,'networkPlan','none','allnet'));return}if(k==='light'){el('casaLightQuick').click();return}if(k==='lights'){go(route('settings',k,uiRoom));return}if(k==='png'){if(isUnifiedElevation())el('casaExportElev').click();else if(fullActive())el('casaExportFull').click();else el('casaExport').click();return}if(k==='settings')go('#settings')});
-async function showViewer(r,v,id,l){const serial=++generation;playerActive=false;document.body.classList.remove('casa-player');overlay(false);viewer=true;updatingViewer=true;viewerContext=id||'none';activeProject=projectChoices.some(x=>x[0]===l)?l:'base';if(fullActive())await toggleFullscreen();closeElevFull();if(serial!==generation)return;setBottom('view');if(v==='settings'){updatingViewer=false;go('#settings');return;}const mode=['2d','3d','wall','ceiling','networkPlan'].includes(v)?v:'3d';if(cameraMode==='walk')setCameraMode('orbit');await selectUnifiedView(mode);if(serial!==generation||!viewer)return;selectUnifiedRoom(names[r]?r:'all');setLayers('base');if(l==='allnet'){for(const k of ['electric','lighting','water','dims'])el(k).checked=true;uiRoutes=true;}if(l==='structure'){for(const [key] of layerDefs)el(key).checked=key==='structure'||key==='dims'}else if(l&&l!=='base'&&layerDefs.some(a=>a[0]===l)){el(l).checked=true;if(['electric','water','lighting'].includes(l))el('dims').checked=true}const o=obj(id),point=id?.startsWith('point-')?utilityModel().find(x=>x.id===id.slice(6)):null;if(point){utilityFocus=utilityGroup(point);uiSelected=netKind(point)+':'+utilityNumber(point);if(mode==='wall'){const w=elevWalls().find(w=>w.ids.includes(point.id));if(w)elevWall=w.id}if(mode==='networkPlan')uiRoutes=true}if(o&&o.g&&['electric','water','lighting'].includes(l))utilityFocus=o.g;if(o?.id==='island'&&mode==='wall'){const w=elevWalls().find(x=>x.id.toLowerCase().includes('island'));if(w)elevWall=w.id}refreshUnified(true);if(point&&mode==='2d'){const a=.9;applyViewBox2([point.x-a,point.z-a,a*2,a*2])}if(o?.id==='island'&&mode==='2d'){const a=.48;applyViewBox2([p.IX-p.IW/2-a,p.IY-p.IH/2-a,p.IW+2*a,p.IH+2*a])}if(mode==='3d'){await draw3();if(serial!==generation||!viewer)return;if(!renderer||!camera)throw Error('O visualizador 3D não foi inicializado');requestAnimationFrame(size3)}if(mode==='3d'&&!execState){setCameraMode('orbit');fit3();nav3dDirty=true}const brand=document.querySelector('.appBrand');if(brand){brand.querySelector('h1').textContent=names[r]||'Casa completa';brand.querySelector('small').textContent=point?utilityShort(point):o?o.n:'Visualizador do projeto'}updatingViewer=false;syncProjectDisplay();if(!execState)lastViewer=currentModelRoute()}
+async function showViewer(r,v,id,l){const serial=++generation;if(playerActive||!playerLoading.hidden)beginPlayerTransition('Abrindo visualização…');playerActive=false;document.body.classList.remove('casa-player');overlay(false);viewer=true;updatingViewer=true;viewerContext=id||'none';activeProject=projectChoices.some(x=>x[0]===l)?l:'base';if(fullActive())await toggleFullscreen();closeElevFull();if(serial!==generation)return;setBottom('view');if(v==='settings'){updatingViewer=false;go('#settings');return;}const mode=['2d','3d','wall','ceiling','networkPlan'].includes(v)?v:'3d';if(cameraMode==='walk')setCameraMode('orbit');await selectUnifiedView(mode);if(serial!==generation||!viewer)return;selectUnifiedRoom(names[r]?r:'all');setLayers('base');if(l==='allnet'){for(const k of ['electric','lighting','water','dims'])el(k).checked=true;uiRoutes=true;}if(l==='structure'){for(const [key] of layerDefs)el(key).checked=key==='structure'||key==='dims'}else if(l&&l!=='base'&&layerDefs.some(a=>a[0]===l)){el(l).checked=true;if(['electric','water','lighting'].includes(l))el('dims').checked=true}const o=obj(id),point=id?.startsWith('point-')?utilityModel().find(x=>x.id===id.slice(6)):null;if(point){utilityFocus=utilityGroup(point);uiSelected=netKind(point)+':'+utilityNumber(point);if(mode==='wall'){const w=elevWalls().find(w=>w.ids.includes(point.id));if(w)elevWall=w.id}if(mode==='networkPlan')uiRoutes=true}if(o&&o.g&&['electric','water','lighting'].includes(l))utilityFocus=o.g;if(o?.id==='island'&&mode==='wall'){const w=elevWalls().find(x=>x.id.toLowerCase().includes('island'));if(w)elevWall=w.id}refreshUnified(true);if(point&&mode==='2d'){const a=.9;applyViewBox2([point.x-a,point.z-a,a*2,a*2])}if(o?.id==='island'&&mode==='2d'){const a=.48;applyViewBox2([p.IX-p.IW/2-a,p.IY-p.IH/2-a,p.IW+2*a,p.IH+2*a])}if(mode==='3d'){await draw3();if(serial!==generation||!viewer)return;if(!renderer||!camera)throw Error('O visualizador 3D não foi inicializado');requestAnimationFrame(size3)}if(mode==='3d'&&!execState){setCameraMode('orbit');fit3();nav3dDirty=true}const brand=document.querySelector('.appBrand');if(brand){brand.querySelector('h1').textContent=names[r]||'Casa completa';brand.querySelector('small').textContent=point?utilityShort(point):o?o.n:'Visualizador do projeto'}updatingViewer=false;syncProjectDisplay();if(!execState)lastViewer=currentModelRoute();finishPlayerTransition()}
 async function showPlayer(room,work){
- const serial=++generation;playerActive=true;playerRoom=room;viewer=true;updatingViewer=true;viewerContext='none';overlay(false);
- document.body.classList.add('casa-player');
+ const serial=++generation;beginPlayerTransition();playerActive=true;playerRoom=room;viewer=true;updatingViewer=true;viewerContext='none';document.body.classList.add('casa-player');overlay(false);
  if(fullActive())await toggleFullscreen();closeElevFull();if(serial!==generation)return;
  if(cameraMode==='walk')setCameraMode('orbit');
  setBottom('view');await selectUnifiedView('3d');if(serial!==generation)return;
@@ -208,7 +216,13 @@ async function showPlayer(room,work){
  if(cameraMode!=='walk'||!renderer||!camera)throw Error('O jogador não foi inicializado');
  if(room!=='all'&&names[room]){walkSpawn(room);el('walkViewpoint').value=room}
  if(work&&!walkWorkMode)await toggleWalkWork();
- if(serial!==generation)return;updatingViewer=false;lastViewer=currentModelRoute();nav3dDirty=true;
+ if(serial!==generation)return;
+ // Force a real first-person frame at the correct viewport size before revealing it.
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+ if(serial!==generation||!viewer||!playerActive)return;
+ if(cameraMode!=='walk')throw Error('A câmera do jogador não está ativa');
+ size3();walkUpdateCeiling();cutWalls();renderer.render(scene,camera);nav3dDirty=false;
+ updatingViewer=false;lastViewer=currentModelRoute();finishPlayerTransition();
 }
 function normalizeRoute(a){
  const validPoint=a[0]==='casa'&&a[2]?.startsWith('point-')&&utilityModel().some(x=>x.id===a[2].slice(6));
@@ -224,7 +238,7 @@ function normalizeRoute(a){
  return mainHouseRoute;
 }
 function viewerError(e){
- console.error(e);updatingViewer=false;viewer=false;playerActive=false;document.body.classList.remove('casa-player');if(cameraMode==='walk')setCameraMode('orbit');if(fullActive())toggleFullscreen().catch(console.error);overlay(true);
+ console.error(e);updatingViewer=false;viewer=false;playerActive=false;document.body.classList.remove('casa-player');if(cameraMode==='walk')setCameraMode('orbit');if(fullActive())toggleFullscreen().catch(console.error);overlay(true);finishPlayerTransition();
  top.innerHTML='<div class="grow"><div class="title">Minha Casa</div><div class="sub">'+esc(documentVersion())+'</div></div>';
  wrap.innerHTML='<h1>Não foi possível abrir a vista</h1><p>O projeto foi preservado. Tente abrir outra vista.</p><div class="actions">'+btn('Planta 2D',route('viewer','all','2d','none','base'))+btn('3D externo',route('viewer','all','3d','none','base'))+btn('Ajustes','#settings')+'</div>';
 }
@@ -236,6 +250,7 @@ async function renderRoute(){
  if(a[0]==='viewer'){showViewer(a[1],a[2],a[3],a[4]).catch(viewerError);return}
  if(a[0]==='player'){showPlayer(a[1],a[2]==='work').catch(viewerError);return}
  const serial=++generation;
+ if(playerActive||!playerLoading.hidden)beginPlayerTransition('Voltando ao menu…');
  if(viewer&&!updatingViewer)lastViewer=currentModelRoute();
  // Native full screen is exited before showing any auxiliary screen.
  if(fullActive())try{await toggleFullscreen()}catch(e){console.error(e)}
@@ -245,7 +260,7 @@ async function renderRoute(){
  top.innerHTML='<button type="button" class="navback" data-go="nav-back" aria-label="Voltar" title="Voltar">←</button><div class="grow"><div class="title">'+({obra:'Obra',settings:'Ajustes',casa:'Minha Casa'}[tab]||'Minha Casa')+'</div><div class="sub">'+esc(documentVersion())+'</div></div><button type="button" class="navclose" data-go="return-model" aria-label="Voltar à casa" title="Voltar à casa">×</button>';
  const point=a[2]?.startsWith('point-')?utilityModel().find(x=>x.id===a[2].slice(6)):null;
  const html=tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
- if(target===mainHouseRoute)top.innerHTML='<div class="grow"><div class="title">Minha Casa</div><div class="sub">'+esc(documentVersion())+'</div></div><button class="update-top" data-go="open-update" aria-label="Atualizar aplicativo">'+rotateIcon+'Atualizar</button>';wrap.innerHTML=html+(storageError?'<p class="warn">'+esc(storageError)+'</p>':'');nav.innerHTML='';nav.hidden=true;content.scrollTop=0;
+ if(target===mainHouseRoute)top.innerHTML='<div class="grow"><div class="title">Minha Casa</div><div class="sub">'+esc(documentVersion())+'</div></div><button class="update-top" data-go="open-update" aria-label="Atualizar aplicativo">'+rotateIcon+'Atualizar</button><button class="iconbtn" data-go="#settings" aria-label="Configurações" title="Configurações">'+ico('settings')+'</button>';wrap.innerHTML=html+(storageError?'<p class="warn">'+esc(storageError)+'</p>':'');nav.innerHTML='';nav.hidden=true;content.scrollTop=0;finishPlayerTransition();
  if(tab==='settings'&&a[1]==='update'&&autoCheckUpdate){autoCheckUpdate=false;runUpdate()}
 }
 function copy(t){if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(t);const a=document.createElement('textarea');a.value=t;sh.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok?Promise.resolve():Promise.reject(Error('copy'))}
