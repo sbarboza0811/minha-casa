@@ -138,7 +138,32 @@ function quickTile(n,l,r){const [c,b,i]=accentArt[l];return '<button class="room
 const foldOpen={};
 function fold(key,label,sub,inner,icon='plan',open=false){return '<details class="fold" data-fold="'+esc(key)+'" '+((open||foldOpen[key])?'open':'')+'><summary>'+ico(icon)+'<span class="grow">'+esc(label)+'</span>'+(sub?'<span class="count">'+esc(sub)+'</span>':'')+ico('next')+'</summary>'+inner+'</details>'}
 function rememberFolds(){sh.querySelectorAll('[data-fold]').forEach(x=>{foldOpen[x.dataset.fold]=x.open})}
-function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Visualização 3D','Modelo externo, câmera e ambientes',route('viewer','all','3d','none','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
+function graniteSchedule(){
+ const wall=p.T/2,low=penLowWidth(),tank=laundrySpec()[0],cm=v=>Number((v*100).toFixed(2)).toLocaleString('pt-BR',{maximumFractionDigits:2}),dim=(a,b)=>cm(a)+' × '+cm(b)+' cm';
+ return [
+ ['Cozinha — bancada principal da pia',dim(p.K-p.T,.65),cm(PEN_STONE)+' cm','Trecho inicial de 60 × 60 cm; restante com 65 cm de profundidade. Altura '+cm(PEN_LOW)+' cm. Cuba modelada 100 × 44 cm; conferir gabarito.'],
+ ['Cozinha — retorno da torre quente',dim(towerReturnWidth(),.65),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
+ ['Cozinha — bancada do café',dim(CAFE_W,.60),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
+ ['Cozinha — bancada ao lado da geladeira',dim(Math.max(0,p.IX-p.IW/2-FRIDGE_NICHE_END),.60),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
+ ['Península — tampo do cooktop',dim(p.IH,low),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm. Recorte somente pelo gabarito do cooktop adquirido.'],
+ ['Península — tampo das banquetas',dim(p.IH,p.IW-low),cm(PEN_STONE)+' cm','Altura '+cm(PEN_HIGH)+' cm; balanço '+cm(PEN_BALANCE)+' cm. Validar suporte com a marmoraria.'],
+ ['Península — divisória vertical entre tampos',dim(p.IH,PEN_HIGH-PEN_STONE-PEN_LOW),cm(PEN_DIVIDER_STONE)+' cm','Comprimento × altura.'],
+ ['Península — ponta inferior',dim(low,PEN_LOW-PEN_STONE),cm(PEN_STONE)+' cm','Largura × altura.'],
+ ['Península — ponta superior',dim(PEN_WALL,PEN_HIGH-PEN_STONE),cm(PEN_STONE)+' cm','Largura × altura.'],
+ ['Lavanderia — bancada do tanque',dim(tank.w,tank.d),'3 cm','Altura 90 cm. Tanque de embutir; confirmar gabarito.']
+ ];
+}
+function graniteText(){
+ return ['MEDIDAS PARA ORÇAMENTO — GRANITO PRETO SÃO GABRIEL',...graniteSchedule().map(([name,d,t,n])=>name+': '+d+' | espessura '+t+' | '+n),'Medidas nominais do modelo, não são medidas finais de corte. Conferir obra, juntas, bordas, rodabancas, recortes e suportes antes de fabricar.'].join('\n');
+}
+function granitePage(){
+ return crumb('Minha Casa','#casa')+'<h1>Medidas dos granitos</h1><p>Preto São Gabriel · medidas nominais do projeto para orçamento.</p><div class="actions"><button type="button" class="btn primary" data-go="copy-granites">Copiar medidas</button><button type="button" class="btn" data-go="share-granites">'+ico('share')+' Compartilhar</button></div><div class="list">'+graniteSchedule().map(([name,d,t,n])=>'<div class="row"><div class="grow"><strong>'+esc(name)+'</strong><div style="font-size:16px;font-weight:750;color:var(--accent)">'+esc(d)+'</div><div class="small">Espessura '+esc(t)+'</div><div class="small">'+esc(n)+'</div></div></div>').join('')+'</div><p class="warn">Medidas nominais do modelo. Antes de fabricar, medir na obra e confirmar juntas, bordas, rodabancas, recortes e suportes. Não há cotas finais de soleiras neste levantamento.</p>';
+}
+async function shareGranites(){
+ const t=graniteText();if(typeof navigator.share==='function'){try{await navigator.share({title:'Medidas dos granitos',text:t});return}catch(e){if(e?.name==='AbortError')return}}
+ try{await copy(t);notify('Medidas copiadas!')}catch(e){window.prompt('Copie as medidas:',t)}
+}
+function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Visualização 3D','Modelo externo, câmera e ambientes',route('viewer','all','3d','none','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
 function mapPage(){return crumb('Casa','#casa')+'<h1>Mapa da casa</h1>'+map()}
 function island(){const w=p.IH*65,h=p.IW*65;return '<svg class="diagram" viewBox="0 0 '+(w+75)+' '+(h+75)+'" aria-label="Contorno geral do tampo"><rect x="25" y="30" width="'+w+'" height="'+h+'" rx="3" fill="#303638"/><path d="M25 19H'+(25+w)+'" stroke="currentColor"/><text x="'+(25+w/2)+'" y="14" text-anchor="middle" fill="currentColor" font-size="12">'+m(p.IH)+'</text><text x="'+(25+w+5)+'" y="'+(30+h/2)+'" fill="currentColor" font-size="10">'+m(p.IW)+'</text><text x="'+(25+w/2)+'" y="'+(30+h/2)+'" fill="white" text-anchor="middle" font-size="13">Tampo</text><text x="'+(25+w/2)+'" y="'+(50+h)+'" text-anchor="middle" fill="currentColor" font-size="10">Contorno geral · não indica apoios</text></svg>'}
 function pointRows(pts){return Object.entries(pointNames).map(([k,n])=>{const a=pts.filter(x=>x.layer===k);return a.length?'<h2>'+n+' · '+a.length+'</h2><div class="list">'+a.map(x=>pointLink(x,netRoom(x))).join('')+'</div>':''}).join('')||'<div class="empty">Nenhum ponto encontrado.</div>'}
@@ -241,7 +266,7 @@ function normalizeRoute(a){
  if(a[0]==='exec')return route('exec',names[a[1]]?a[1]:'kitchen',a[2]||'room');
  if(a[0]==='obra')return '#obra';
  if(a[0]==='settings')return ['update','references','lights','camera'].includes(a[1])?route('settings',a[1],a[2]):'#settings';
- if(a[0]==='casa'&&(['map','points','execute'].includes(a[1])||validPoint))return route(...a);
+ if(a[0]==='casa'&&(['map','points','execute','granitos'].includes(a[1])||validPoint))return route(...a);
  if(a[0]==='casa'&&a[1]==='projects')return route('viewer',names[a[2]]?a[2]:'all','2d','none','base');
  if(a[0]==='casa'&&names[a[1]])return route('viewer',a[1],'3d','none','base');
  return mainHouseRoute;
@@ -268,7 +293,7 @@ async function renderRoute(){
  const tab=a[0];last=target;current={tab,r:a[1],id:a[2]};
  top.innerHTML='<button type="button" class="navback" data-go="nav-back" aria-label="Voltar" title="Voltar">←</button><div class="grow"><div class="title">'+({obra:'Obra',settings:'Ajustes',casa:'Minha Casa'}[tab]||'Minha Casa')+'</div><div class="sub">'+esc(documentVersion())+'</div></div><button type="button" class="navclose" data-go="return-model" aria-label="Voltar à casa" title="Voltar à casa">×</button>';
  const point=a[2]?.startsWith('point-')?utilityModel().find(x=>x.id===a[2].slice(6)):null;
- const html=tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
+ const html=tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():a[1]==='granitos'?granitePage():point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
  if(target===mainHouseRoute)top.innerHTML='<div class="grow"><div class="title">Minha Casa</div><div class="sub">'+esc(documentVersion())+'</div></div><button class="update-top" data-go="open-update" aria-label="Atualizar aplicativo">'+rotateIcon+'Atualizar</button><button type="button" class="iconbtn share-top" data-go="share-app" aria-label="Compartilhar link do aplicativo" title="Compartilhar link">'+ico('share')+'</button><button class="iconbtn" data-go="#settings" aria-label="Configurações" title="Configurações">'+ico('settings')+'</button>';wrap.innerHTML=html+(storageError?'<p class="warn">'+esc(storageError)+'</p>':'');nav.innerHTML='';nav.hidden=true;content.scrollTop=0;finishPlayerTransition();
  if(tab==='settings'&&a[1]==='update'&&autoCheckUpdate){autoCheckUpdate=false;runUpdate()}
 }
@@ -281,7 +306,7 @@ async function shareCasaApp(){
  }
  try{await copy(url);notify('Link copiado!');return}catch(e){window.prompt('Copie o link do aplicativo:',url)}
 }
-function action(a){if(a==='share-app'){shareCasaApp();return}if(a==='nav-back'){navBack();return}if(a==='return-model'){returnToModel();return}if(a.startsWith('#')){go(a);return}if(a==='reset-light'){el('casaLightSliders').querySelector('button')?.click();renderRoute();return}if(a==='open-update'){autoCheckUpdate=true;go('#settings/update');return}if(a==='check-update'){runUpdate();return}if(a==='apply-update'){el('applyCasaUpdate').click();return}if(a==='install-app'){el('installCasa').click();notify(el('installHelp').textContent||'Use o menu do navegador para instalar, se disponível.');return}if(a==='theme'){applyAppTheme(document.documentElement.dataset.theme!=='dark');host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');return}}
+function action(a){if(a==='copy-granites'){copy(graniteText()).then(()=>notify('Medidas copiadas!')).catch(()=>window.prompt('Copie as medidas:',graniteText()));return}if(a==='share-granites'){shareGranites();return}if(a==='share-app'){shareCasaApp();return}if(a==='nav-back'){navBack();return}if(a==='return-model'){returnToModel();return}if(a.startsWith('#')){go(a);return}if(a==='reset-light'){el('casaLightSliders').querySelector('button')?.click();renderRoute();return}if(a==='open-update'){autoCheckUpdate=true;go('#settings/update');return}if(a==='check-update'){runUpdate();return}if(a==='apply-update'){el('applyCasaUpdate').click();return}if(a==='install-app'){el('installCasa').click();notify(el('installHelp').textContent||'Use o menu do navegador para instalar, se disponível.');return}if(a==='theme'){applyAppTheme(document.documentElement.dataset.theme!=='dark');host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');return}}
 sh.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();action(b.dataset.go)}});sh.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-go]')){e.preventDefault();action(e.target.dataset.go)}});
 sh.addEventListener('input',e=>{const t=e.target;if(t.dataset.proxy&&t.type==='range'){const original=el(t.dataset.proxy);original.value=t.value;original.dispatchEvent(new Event('input',{bubbles:true}));const value=sh.querySelector('#value-'+t.dataset.proxy);if(value)value.textContent=t.value+(t.dataset.proxy.startsWith('casaDimmer_')?'%':'×');return}if(t.id==='point-search'){const r=current.id||'all',q=norm(t.value);sh.querySelector('#point-list').innerHTML=pointRows(utilityModel().filter(x=>(r==='all'||netRoom(x)===r)&&norm([x.id,x.name,utilityGroup(x),pointNames[x.layer]].join(' ')).includes(q)));}});
 sh.addEventListener('change',e=>{const t=e.target;if(t.dataset.look){lookDirection[t.dataset.look]=t.checked;save('minhaCasa.lookDirection',lookDirection);return}if(t.dataset.proxy){const original=el(t.dataset.proxy);original.value=t.value;original.dispatchEvent(new Event('change',{bubbles:true}));return}});
