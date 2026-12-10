@@ -201,7 +201,7 @@ toolsMenu.querySelector('#menuWalkMount').append(walkPanel);walkPanel.querySelec
 const menuProject=toolsMenu.querySelector('#menuProjectSelect'),menuRoom=toolsMenu.querySelector('#menuRoomSelect');
 menuProject.innerHTML=projectChoices.map(([k,n])=>'<option value="'+k+'">'+esc(n)+'</option>').join('');
 function menuTab(k){for(const b of toolsMenu.querySelectorAll('[data-menu-tab]'))b.setAttribute('aria-pressed',String(b.dataset.menuTab===k));for(const p of toolsMenu.querySelectorAll('[data-menu-page]'))p.hidden=p.dataset.menuPage!==k}
-function closeHouseMenu(){toolsMenu.hidden=true;walkPanel.hidden=true;el('walkMenuToggle').setAttribute('aria-expanded','false')}
+function closeHouseMenu(){toolsMenu.hidden=true;walkPanel.hidden=true;el('walkMenuToggle').setAttribute('aria-expanded','false');if(toolsMenu.parentElement!==document.body)document.body.append(toolsMenu)}
 function openHouseMenu(tab='view'){
  if(!toolsMenu.hidden){closeHouseMenu();return}
  const parent=fullActive()?viewport:el('elevationViewport').classList.contains('elevFull')?el('elevationViewport'):document.body;
@@ -213,17 +213,22 @@ function openHouseMenu(tab='view'){
  if(walking){walkPanel.hidden=true;nativeWalkMenu?.();walkPanel.hidden=false;}else walkPanel.hidden=true;
  el('walkMenuToggle').setAttribute('aria-expanded','true');
 }
-el('walkMenuToggle').onclick=()=>openHouseMenu();
+el('walkMenuToggle').onclick=()=>openHouseMenu();el('walkMenuToggle').textContent='☰';el('walkMenuToggle').setAttribute('aria-label','Menu da casa');
 const priorWalkRoom=el('walkViewpoint').onchange;el('walkViewpoint').onchange=e=>{priorWalkRoom?.(e);closeHouseMenu()};
 menuRoom.onchange=e=>{selectUnifiedRoom(e.target.value);syncProjectDisplay();rememberViewer();closeHouseMenu()};
-menuProject.onchange=e=>{const k=e.target.value;closeHouseMenu();if(k==='custom'){if(cameraMode==='walk')go(route('viewer',uiRoom,'3d','none','base'));else setBottom('layers');return}if(cameraMode==='walk')go(route('viewer',uiRoom,k==='allnet'?'networkPlan':'2d','none',k));else{projectSelect.value=k;projectSelect.onchange()}};
+menuProject.onchange=async e=>{const k=e.target.value;closeHouseMenu();if(k==='custom'){if(cameraMode==='walk'){await originalWalkExit();rememberViewer()}if(fullActive())await toggleFullscreen();closeElevFull();activeProject='custom';setBottom('layers');return}if(cameraMode==='walk')go(route('viewer',uiRoom,k==='allnet'?'networkPlan':'2d','none',k));else{projectSelect.value=k;projectSelect.onchange()}};
 projectBar.querySelector('#casaViewerTools').textContent='☰ Menu';projectBar.querySelector('#casaViewerTools').onclick=()=>openHouseMenu();
 el('viewOptions').onclick=()=>openHouseMenu();el('viewOptions').textContent='☰';el('viewOptions').title='Menu da casa';el('viewOptions').setAttribute('aria-label','Menu da casa');
-const elevMenu=document.createElement('button');elevMenu.type='button';elevMenu.textContent='☰';elevMenu.title='Menu da casa';elevMenu.setAttribute('aria-label','Menu da casa');elevMenu.onclick=()=>openHouseMenu();el('elevationViewport').querySelector('.elevToolbar').append(elevMenu);
+const headerMenu=document.createElement('button');headerMenu.id='casaMainMenu';headerMenu.type='button';headerMenu.textContent='☰ Menu';headerMenu.setAttribute('aria-label','Menu da casa');headerMenu.onclick=()=>openHouseMenu();document.querySelector('.appHeader').append(headerMenu);
+const elevMenu=document.createElement('button');elevMenu.id='casaElevMenu';elevMenu.type='button';elevMenu.textContent='☰';elevMenu.title='Menu da casa';elevMenu.setAttribute('aria-label','Menu da casa');elevMenu.onclick=()=>openHouseMenu();el('elevationViewport').querySelector('.elevToolbar').append(elevMenu);
 const simpleMenuStyle=document.createElement('style');simpleMenuStyle.textContent=`
 body.casa122-viewer:not(.casa-execution) #unifiedViewBar{display:none!important}
 body.casa122-viewer .appHeader .uiRoomField{display:none!important}
 body.casa122-viewer .appHeader .appLogo{flex:none}
+#casaMainMenu{display:none}
+body.casa122-viewer:not(.casa-execution) #casaMainMenu{display:block;min-height:36px;padding:7px 12px;font-size:13px;font-weight:750;border:1px solid var(--app-border,#dce3e9);border-radius:9px;background:var(--app-raised,#eef2f6);color:var(--app-text,#263746);white-space:nowrap}
+body.casa122-viewer #viewport:not(.isFull):not(.walkMode) #viewOptions{display:none!important}
+body.casa122-viewer #elevationViewport:not(.elevFull) #casaElevMenu{display:none!important}
 #casaViewerMenu{z-index:2147483500;pointer-events:auto}
 #viewport #casaViewerMenu,#elevationViewport #casaViewerMenu{position:absolute;inset:0}
 #casaViewerMenu .menuPanel{width:min(100%,440px);padding:12px 14px max(14px,env(safe-area-inset-bottom));max-height:90%;overflow:auto}
@@ -258,8 +263,8 @@ toolsMenu.addEventListener('click',async e=>{
  if(k==='layers'||k==='legend'||k==='view-options'){if(cameraMode==='walk'){await originalWalkExit();rememberViewer()}if(k==='view-options'&&(uiView==='2d'||uiView==='3d')){openViewDrawer(true);return}if(fullActive()){await toggleFullscreen()}closeElevFull();setBottom(k==='view-options'?'layers':k);return}
  if(k==='light'){if(cameraMode==='walk')await originalWalkExit();el('casaLightQuick').click();rememberViewer();return}
  if(k==='lights'||k==='camera'||k==='references'||k==='update'){if(k==='update')autoCheckUpdate=true;go(route('settings',k));return}
- if(k==='png'){el('casaExport').click();return}
- if(k==='theme'){action('theme');return}if(k==='install'){action('install-app');return}
+ if(k==='png'){if(cameraMode==='walk'||fullActive())el('casaExportFull').click();else if(isUnifiedElevation())el('casaExportElev').click();else el('casaExport').click();return}
+ if(k==='theme'){action('theme');return}if(k==='install'){el('installCasa').click();const message=el('installHelp').textContent;if(message)alert(message);return}
 });
 async function showViewer(r,v,id,l){const serial=++generation;overlay(false);viewer=true;updatingViewer=true;viewerContext=id||'none';activeProject=projectChoices.some(x=>x[0]===l)?l:'base';if(fullActive())await toggleFullscreen();closeElevFull();if(serial!==generation)return;setBottom('view');if(v==='settings'){updatingViewer=false;go('#settings');return;}const walking=v==='walk',mode=walking?'3d':['2d','3d','wall','ceiling','networkPlan'].includes(v)?v:'2d';if(!walking&&cameraMode==='walk')setCameraMode('pan');await selectUnifiedView(mode);if(serial!==generation||!viewer)return;selectUnifiedRoom(names[r]?r:'all');setLayers('base');if(l==='allnet'){for(const k of ['electric','lighting','water','dims'])el(k).checked=true;uiRoutes=true;}if(l==='structure'){for(const [key] of layerDefs)el(key).checked=key==='structure'||key==='dims'}else if(l&&l!=='base'&&layerDefs.some(a=>a[0]===l)){el(l).checked=true;if(['electric','water','lighting'].includes(l))el('dims').checked=true}const o=obj(id),point=id?.startsWith('point-')?utilityModel().find(x=>x.id===id.slice(6)):null;if(point){utilityFocus=utilityGroup(point);uiSelected=netKind(point)+':'+utilityNumber(point);if(mode==='wall'){const w=elevWalls().find(w=>w.ids.includes(point.id));if(w)elevWall=w.id}if(mode==='networkPlan')uiRoutes=true}if(o&&o.g&&['electric','water','lighting'].includes(l))utilityFocus=o.g;if(o?.id==='island'&&mode==='wall'){const w=elevWalls().find(x=>x.id.toLowerCase().includes('island'));if(w)elevWall=w.id}refreshUnified(true);if(point&&mode==='2d'){const a=.9;applyViewBox2([point.x-a,point.z-a,a*2,a*2])}if(o?.id==='island'&&mode==='2d'){const a=.48;applyViewBox2([p.IX-p.IW/2-a,p.IY-p.IH/2-a,p.IW+2*a,p.IH+2*a])}if(mode==='3d')requestAnimationFrame(size3);if(walking){await startWalk();if(serial!==generation||!viewer)return;if(r!=='all'&&names[r]&&cameraMode==='walk'){walkSpawn(r);el('walkViewpoint').value=r}if(id==='work'&&cameraMode==='walk'&&!walkWorkMode)await toggleWalkWork()}const brand=document.querySelector('.appBrand');if(brand){brand.querySelector('h1').textContent=names[r]||'Casa completa';brand.querySelector('small').textContent=walking?'Caminhada em primeira pessoa':point?utilityShort(point):o?o.n:'Visualizador do projeto'}updatingViewer=false;syncProjectDisplay()}
 function renderRoute(){rememberFolds();closeHouseMenu();let a=parse();
