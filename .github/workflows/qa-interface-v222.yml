@@ -1,0 +1,132 @@
+name: Interface QA v222
+on:
+  push:
+    branches: ['qa/interface-v222']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Serve and test actual application
+        run: |
+          python -m http.server 8765 > /tmp/minha-casa-http.log 2>&1 &
+          cat > /tmp/qa-interface.py <<'PY'
+          import json, sys, time
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          URL="http://127.0.0.1:8765/"
+          out=Path("qa-results");out.mkdir(exist_ok=True)
+          results=[]
+          def run(browser, name, mobile, dark):
+              ctx=browser.new_context(viewport={"width":390 if mobile else 1366,"height":844 if mobile else 768},is_mobile=mobile,has_touch=mobile,device_scale_factor=1,accept_downloads=True,service_workers="block")
+              page=ctx.new_page();errors=[]
+              page.on("pageerror",lambda e:errors.append(str(e)))
+              page.add_init_script("localStorage.setItem('minhaCasa.theme', '"+("dark" if dark else "light")+"')")
+              def test(label,fn):
+                  try:
+                      fn()
+                      results.append([name,label,"PASS",""])
+                  except Exception as e:
+                      results.append([name,label,"FAIL",str(e)[:450]])
+                  print(results[-1],flush=True)
+              def click(sel):
+                  page.locator(sel).first.click(timeout=5000)
+              def visible(sel):
+                  page.locator(sel).first.wait_for(state="visible",timeout=10000)
+              def hidden(sel):
+                  page.locator(sel).first.wait_for(state="hidden",timeout=10000)
+              def go(route):
+                  page.evaluate("(route)=>location.hash=route",route)
+                  page.wait_for_timeout(700)
+              def screenshot(label):
+                  page.screenshot(path=str(out/(name+"-"+label+".png")),timeout=15000)
+              def startup():
+                  page.goto(URL,wait_until="domcontentloaded",timeout=25000)
+                  visible("#walkOverlay");visible("#three canvas")
+                  assert page.locator("#appVersion").text_content()=="v222"
+                  assert page.evaluate("cameraMode==='walk' && !!renderer && !!camera")
+                  screenshot("player")
+              def menu():
+                  if not page.locator("#walkPanel").is_visible():click("#walkMenuToggle")
+                  visible("#walkPanel")
+                  assert page.locator("#walkPanel").evaluate("(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth+2}")
+                  screenshot("menu")
+              def period():
+                  menu()
+                  page.locator("[data-casa-period-select]").select_option("night")
+                  assert page.evaluate("casaDayPeriod")== "night"
+                  page.locator("[data-casa-period-select]").select_option("day")
+                  assert page.evaluate("casaDayPeriod")== "day"
+                  click("#walkMenuToggle")
+              def teleport():
+                  menu();page.locator("#walkViewpoint").select_option("kitchen");hidden("#walkPanel")
+                  assert page.evaluate("cameraMode")== "walk"
+              def work():
+                  click("#walkWorkToggle");page.wait_for_function("walkWorkMode===true",timeout=15000);visible("#walkWorkFilters")
+                  click("#walkWorkToggle");page.wait_for_function("walkWorkMode===false",timeout=15000)
+              def exitwalk():
+                  click("#walkExit");hidden("#walkOverlay");visible("#three canvas")
+                  assert page.evaluate("cameraMode")!="walk"
+              def views():
+                  for mode,selector in [("2d","#plan"),("wall","#elevationViewport"),("ceiling","#elevationViewport"),("3d","#three canvas")]:
+                      click('[data-ui-view="'+mode+'"]');visible(selector);page.wait_for_function("(mode)=>uiView===mode",arg=mode)
+                  screenshot("external")
+              def tools():
+                  click("#casaViewerTools");visible("#casaViewerMenu")
+                  screenshot("tools")
+                  click('[data-tool="close"]');hidden("#casaViewerMenu")
+              def layers():
+                  click("#casaViewerTools");click("#casaViewerMenu summary");click('[data-tool="layers"]');visible("#appSheet")
+                  click("#appCollapse");hidden("#appSheet")
+              def settings():
+                  click("#casaViewerTools");click('[data-tool="settings"]');visible("#casa121")
+                  screenshot("settings")
+                  click('#casa121 [data-go="#settings/lights"]')
+                  visible('#casa121 #proxy-casaDimmer_master')
+                  click('#casa121 [data-go="nav-back"]')
+                  visible('#casa121 [data-go="#settings/lights"]')
+                  click('#casa121 [data-go="return-model"]');hidden("#casa121");visible("#three canvas")
+              def checklist():
+                  go("#obra");visible("#casa121");visible("#casa121 #work-room")
+                  page.locator("#casa121 #work-room").select_option("kitchen")
+                  box=page.locator('#casa121 input[data-check="activity"]').first
+                  if not box.is_visible():
+                      page.locator('#casa121 details summary').first.click()
+                  old=box.is_checked();box.click();assert box.is_checked()!=old
+                  box.click();assert box.is_checked()==old
+                  click('#casa121 [data-go="return-model"]');hidden("#casa121")
+              def routes():
+                  for url,sel in [("#casa/map","#casa121 .map"),("#casa/points/kitchen","#casa121 #point-list"),("#casa/execute","#casa121 .list")]:
+                      go(url);visible(sel);click('#casa121 [data-go="return-model"]');hidden("#casa121")
+              def removed():
+                  for url in ["#compras","#settings/materials","#casa/elements/kitchen"]:
+                      go(url);assert "compras" not in page.url and "materials" not in page.url and "/elements/" not in page.url
+                  assert page.locator("#print,#export,#insideFridge,#insideClock,#fridgeFocus,#woodSelectors").count()==0
+              for label,fn in [("initial player",startup),("walk menu layout",menu),("day/night",period),("teleport",teleport),("work mode",work),("exit walk",exitwalk),("all view tabs",views),("tools menu",tools),("layers",layers),("settings/back/close",settings),("work checklist",checklist),("map/points/execution",routes),("removed functions",removed)]:
+                  test(label,fn)
+              results.append([name,"uncaught JavaScript errors","FAIL" if errors else "PASS",str(errors)[:1500]])
+              print(results[-1],flush=True)
+              ctx.close()
+          with sync_playwright() as p:
+              browser=p.chromium.launch(args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
+              for name,mobile,dark in [("mobile-dark",True,True),("mobile-light",True,False),("desktop-dark",False,True),("desktop-light",False,False)]:
+                  run(browser,name,mobile,dark)
+              browser.close()
+          (out/"results.json").write_text(json.dumps(results,indent=2))
+          print("TOTAL",len(results),"FAILURES",sum(r[2]=="FAIL" for r in results),flush=True)
+          sys.exit(1 if any(r[2]=="FAIL" for r in results) else 0)
+          
+          PY
+          python /tmp/qa-interface.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interface-v222-results
+          path: qa-results/
