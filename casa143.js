@@ -60,7 +60,7 @@ case 'openings':return livingLayout().doors.filter(x=>x.type!=='open'&&x.name!==
 case 'dining':{const a=livingLayout().table;return [['Mesa',m(a.w)+' × '+m(a.d)],['Cadeiras','12 previstas']]}
 case 'sofa':return [['Sofá','Com chaise · 3 m no modelo']];
 case 'tv':return [['Painel / rack',m(livingLayout().tv.d)]];
-case 'fridge':return [['Geladeira modelada','0,912 × 1,78 m'],['Nicho superior','1,10 m']];
+case 'fridge':return [['Modelo','Samsung RF70H · French Door · 664 L'],['Largura × altura × profundidade','0,912 × 1,783 × 0,750 m'],['Nicho superior','1,10 m'],['Abertura','108° por porta'],['Dimensões abertas (manual)','1,234 × 1,113 m (L × P)'],['Folga traseira modelada','5,5 cm']];
 case 'tower':return [['Torre','0,65 × 0,65 m'],['Altura','2,25 m']];
 case 'dishwasher':return [['Nicho previsto','60 cm']];
 case 'cooktop':return [['Referência do equipamento','75 × 52 cm'],['Recorte','Conferir manual']];
