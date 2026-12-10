@@ -189,6 +189,7 @@ el('walkExit').onclick=()=>returnToModel();
 el('walkExit').title='Sair do jogador e voltar ao menu';
 el('walkExit').setAttribute('aria-label','Voltar ao menu principal');
 el('walkPanel').querySelector('strong').textContent='Ajustes do jogador';
+for(const id of ['walkHidePad','walkFullQuick']){const b=el(id),original=b.onclick;b.onclick=async()=>{await original?.();closePlayerMenu()}}
 for(const b of [...document.querySelectorAll('[data-camera="walk"]'),el('insideWalk')]){b.hidden=true;b.onclick=null;}
 const separateStyle=document.createElement('style');
 separateStyle.textContent=`
@@ -222,7 +223,7 @@ async function showPlayer(room,work){
  setBottom('view');await selectUnifiedView('3d');if(serial!==generation)return;
  selectUnifiedRoom('all');setLayers('base');activeProject='base';restoreNavigation();await startWalk();if(serial!==generation||!viewer)return;
  if(cameraMode!=='walk'||!renderer||!camera)throw Error('O jogador não foi inicializado');
- if(room!=='all'&&names[room]){walkSpawn(room);el('walkViewpoint').value=room}
+ if(room!=='all'&&names[room]){walkSpawn(room);el('walkViewpoint').value=room}else{el('walkViewpoint').value='living'}
  if(work&&!walkWorkMode)await toggleWalkWork();
  if(serial!==generation)return;
  // Force a real first-person frame at the correct viewport size before revealing it.
