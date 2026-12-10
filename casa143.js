@@ -214,7 +214,6 @@ el('walkExit').onclick=()=>returnToModel();
 el('walkExit').title='Sair do jogador e voltar ao menu';
 el('walkExit').setAttribute('aria-label','Voltar ao menu principal');
 el('walkPanel').querySelector('strong').textContent='Ajustes do jogador';
-const fridgeMenu=document.createElement('details');fridgeMenu.className='walkMenuGroup';fridgeMenu.innerHTML='<summary>Geladeira da cozinha</summary><div class="walkMenuSection"><label>Modelo <select id="walkFridgeModel">'+fridgeOptions()+'</select></label><small id="walkFridgeInfo" style="line-height:1.4">'+esc(fridgeInfo())+'</small><small>Dimensões externas reais; portas e interior esquemáticos. Conferir folgas no manual.</small></div>';el('walkPanel').querySelector('.walkMenuSection').after(fridgeMenu);el('walkFridgeModel').onchange=e=>{setFridgeModel(e.target.value);closePlayerMenu()};
 
 for(const id of ['walkHidePad','walkFullQuick']){const b=el(id),original=b.onclick;b.onclick=async()=>{await original?.();closePlayerMenu()}}
 for(const b of [...document.querySelectorAll('[data-camera="walk"]'),el('insideWalk')]){b.hidden=true;b.onclick=null;}
