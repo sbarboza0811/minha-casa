@@ -189,19 +189,26 @@ async function runUpdate(){
 }
 function settings(section,r){if(section==='update')return updatePage();if(section==='references')return references();if(section==='lights')return lights(r);if(section==='camera')return crumb('Configurações','#settings')+'<h1>Navegação 3D</h1><div class="card">'+control('nav3dSpeed','Velocidade de movimentação')+'<p>Controle de 0,5× a 5×.</p></div><h2>Direção do olhar</h2><div class="list"><label class="row"><input type="checkbox" class="checkbox" data-look="x" '+(lookDirection.x?'checked':'')+'> Inverter horizontal</label><label class="row"><input type="checkbox" class="checkbox" data-look="y" '+(lookDirection.y?'checked':'')+'> Inverter vertical</label></div>'+btn('Abrir visualizador',route('viewer','all','3d'),'cube','btn primary');
 return crumb('Casa','#casa')+'<h1>Configurações</h1><h2>Projeto</h2><div class="list">'+link('Intensidade da iluminação','Todos os ambientes e grupos de luz',route('settings','lights'),'bolt')+link('Navegação 3D','Velocidade e direção do olhar',route('settings','camera'),'settings')+link('Referências técnicas','Medidas, equipamentos, nichos e orientações',route('settings','references'),'plan')+'</div><h2>Aplicativo</h2><div class="list">'+link('Alternar tema','Claro ou escuro','theme','settings')+link('Atualizar aplicativo',documentVersion(),route('settings','update'),'settings')+link('Instalar aplicativo','Adicionar à tela inicial','install-app','house')+'</div><div id="update-status" class="small"></div><div class="card"><strong>Minha Casa · '+esc(documentVersion())+'</strong><p>Marcações dos pontos de instalação salvas localmente neste aparelho. Projeto arquitetônico preservado.</p></div>'}
-function overlay(on){host.style.display=on?'block':'none';for(const x of document.body.children){if(x!==host&&['HEADER','MAIN','NAV','DIV'].includes(x.tagName))x.inert=on}document.body.classList.toggle('casa122-viewer',!on);if(on){host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');viewer=false}}
+function overlay(on){host.style.display=on?'block':'none';for(const x of document.body.children){if(x!==host&&['HEADER','MAIN','NAV','DIV'].includes(x.tagName))x.inert=on}document.body.classList.toggle('casa122-viewer',!on);syncHomeViewport();if(on){host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');viewer=false}}
 const backStyle=document.createElement('style');backStyle.textContent='.top .navback,.top .navclose{display:grid!important;place-items:center;min-width:42px;min-height:42px;font-size:22px;border:1px solid var(--line);border-radius:10px}.top .navclose{font-size:24px}';sh.append(backStyle);const shareStyle=document.createElement('style');shareStyle.textContent='.top .share-top{flex:none;color:var(--accent)}.top .share-top .ico{width:21px;height:21px}.top .grow{min-width:0}.top .title{overflow-wrap:normal}@media(max-width:360px){.top .share-top{min-width:36px}}';sh.append(shareStyle);
 
 /* v244: bind the home to the actual visible viewport, not the viewer's layout. */
 const homeResponsive=document.createElement('style');homeResponsive.textContent=`
-:host([home]){inset:auto!important;left:var(--home-left,0px)!important;top:var(--home-top,0px)!important;width:var(--home-width,100%)!important;height:var(--home-height,100dvh)!important;max-width:none;max-height:none;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-:host([home]) .app{display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+:host{inset:auto!important;left:var(--home-left,0px)!important;top:var(--home-top,0px)!important;width:var(--home-width,100%)!important;height:var(--home-height,100dvh)!important;max-width:none;max-height:none;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:host .app{display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+:host .top{min-width:0;max-width:100%;flex:0 0 auto;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+:host .top .grow{min-width:0;overflow-wrap:anywhere}
+:host .top .navback,:host .top .navclose{flex:none;padding:0}
+:host .card,:host .list,:host .row,:host .linkrow,:host .actions,:host .actions .btn,:host .grid,:host .tile,:host .screen-grid,:host .facts dd{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:host .actions .btn,:host .segments button{white-space:normal;min-width:0;overflow-wrap:anywhere}
+:host .facts dd{max-width:60%}
+:host input,:host select{max-width:100%}
 :host([home]) .top{display:grid;grid-template-columns:minmax(0,1fr) max-content 44px 44px;align-items:center;gap:6px;flex:0 0 auto;min-height:0;width:100%;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top))}
 :host([home]) .top .title{font-size:clamp(14px,4vw,18px);line-height:1.2;overflow-wrap:anywhere}
 :host([home]) .top .iconbtn{width:44px;min-width:0;height:44px;padding:0}
 :host([home]) .update-top{min-height:44px;padding:5px 8px;gap:4px;font-size:12px}
-:host([home]) .content{flex:1 1 0;min-width:0;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:12px max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
-:host([home]) .wrap{width:100%;max-width:900px;min-width:0;margin:0 auto}
+:host .content{flex:1 1 0;min-width:0;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:12px max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+:host .wrap{width:100%;max-width:900px;min-width:0;margin:0 auto}
 :host([home]) .home-main-list,:host([home]) .home-hero{min-width:0;max-width:100%}
 :host([home]) .home-main-list .linkrow{min-width:0;min-height:52px;padding:8px 10px}
 :host([home]) .home-main-list .small{display:block;overflow-wrap:anywhere}
@@ -210,17 +217,21 @@ const homeResponsive=document.createElement('style');homeResponsive.textContent=
 @media(orientation:landscape) and (max-height:500px) and (min-width:600px){:host([home]) .top{padding-block:4px}:host([home]) .wrap{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:0 12px;align-items:start}:host([home]) .wrap>h1,:host([home]) .wrap>p{grid-column:1/-1}:host([home]) .home-hero{grid-column:1;margin:0;padding:14px}:host([home]) .home-main-list{grid-column:2}}
 `;sh.append(homeResponsive);
 function syncHomeViewport(){
- if(!host.hasAttribute('home')||host.style.display==='none')return;
- const v=window.visualViewport,normal=v&&Math.abs(v.scale-1)<.02;
+ 
+ const v=window.visualViewport,normal=v&&Math.abs(v.scale-1)<.02&&v.width>0&&v.height>0;
  const root=document.documentElement;
  const values={width:normal?v.width:root.clientWidth,height:normal?v.height:window.innerHeight,left:normal?v.offsetLeft:0,top:normal?v.offsetTop:0};
- for(const [key,value] of Object.entries(values))if(Number.isFinite(value))host.style.setProperty('--home-'+key,Math.floor(value)+'px');
+ for(const [key,value] of Object.entries(values))if(Number.isFinite(value)){const px=Math.floor(value)+'px';host.style.setProperty('--home-'+key,px);root.style.setProperty('--casa-screen-'+key,px)}
+  if(typeof size3==='function'&&host.style.display==='none')requestAnimationFrame(size3);
 }
 window.addEventListener('resize',syncHomeViewport);
 window.addEventListener('orientationchange',()=>requestAnimationFrame(syncHomeViewport));
 window.addEventListener('pageshow',syncHomeViewport);
 window.visualViewport?.addEventListener('resize',syncHomeViewport);
 window.visualViewport?.addEventListener('scroll',syncHomeViewport);
+ document.addEventListener('fullscreenchange',syncHomeViewport);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncHomeViewport()});
+ syncHomeViewport();
 
 
 const vc=document.createElement('style');vc.textContent='body.casa122-viewer .appHeader{background:var(--app-surface,#fff);color:var(--app-text,#263746);gap:8px}body.casa122-viewer .appBrand h1{font-size:15px}body.casa122-viewer .appBrand small{font-size:11px}body.casa122-viewer #appNav{gap:4px}body.casa122-viewer #appNav button{font-size:11px}body.casa122-viewer #appNav button[data-bottom=view] .appNavIcon{background:transparent}body.casa122-viewer #appNav button[data-bottom=settings]{display:none!important}body.casa122-viewer #appNav .casa-new-nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;flex:1;border:0;background:var(--app-surface,#fff);color:var(--app-text,#263746)}body.casa122-viewer #appNav .casa-new-nav svg{width:20px!important;height:20px!important;min-height:0!important;background:none!important}body.casa122-viewer #appNav .casa-new-nav span{font-size:11px}body.casa122-viewer .appHeader .uiRoomField{margin-left:auto}';document.head.append(vc);
@@ -253,6 +264,16 @@ for(const b of [...document.querySelectorAll('[data-camera="walk"]'),el('insideW
 const separateStyle=document.createElement('style');
 separateStyle.textContent=`
 body.casa-player #unifiedViewBar,body.casa-player #appNav,body.casa-player #appSheet,body.casa-player .appHeader{display:none!important}
+@media screen{
+ body.casa122-viewer{width:var(--casa-screen-width,100%);height:var(--casa-screen-height,100dvh);max-width:100%;min-width:0;box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body.casa122-viewer #appMain,body.casa122-viewer #appWorkspace,body.casa122-viewer #viewport,body.casa122-viewer #elevationViewport{min-width:0;max-width:100%}
+ body.casa122-viewer #viewport.fullFallback,body.casa122-viewer #elevationViewport.elevFull,#casaViewerMenu,#casaExecDialog,#casaPlayerLoading{inset:auto!important;left:var(--casa-screen-left,0px)!important;top:var(--casa-screen-top,0px)!important;width:var(--casa-screen-width,100%)!important;height:var(--casa-screen-height,100dvh)!important;max-width:none!important;max-height:none!important}
+ #casaViewerMenu .menuPanel{max-height:85%;min-width:0;overflow-wrap:anywhere}
+ body.casa122-viewer .appHeader{min-width:0;max-width:100%;padding-top:max(8px,env(safe-area-inset-top))}
+ body.casa122-viewer #unifiedViewBar .unifiedSegments button{white-space:normal;overflow-wrap:anywhere;min-width:0}
+ @media(max-width:380px){body.casa122-viewer .appHeader{gap:4px;padding-inline:6px}body.casa122-viewer .appHeader .uiRoomField{min-width:64px}body.casa122-viewer .appHeader .uiRoomField select{width:100%;min-width:0}body.casa122-viewer .appHeader #appVersion{font-size:10px}}
+ @media(max-height:450px) and (orientation:landscape){body.casa122-viewer #unifiedViewBar .unifiedSegments{min-width:0}}
+}
 body:not(.casa-player) #walkOverlay{display:none!important}
 body.casa-player #floatingControls,body.casa-player #viewDrawer,body.casa-player .viewtop,body.casa-player #fullUnifiedHost,body.casa-player #elevationViewport{display:none!important}
 [data-camera="walk"][hidden],#insideWalk[hidden]{display:none!important}
