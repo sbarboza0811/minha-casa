@@ -462,6 +462,8 @@ function upperGarageRoof(make,parent,Y){
  const beam=(x0,z0,W,D,y,h,col)=>make(x0,z0,W,D,Y+y,h,col,parent);
  for(let i=0;i<=8;i++){const m=beam(x+i*w/8-.045,z,.09,d,2.72+dy/2,.16,'#3f241c');m.rotation.x=-angle}
  for(let j=0;j<=13;j++){const zz=z+j*d/13;beam(x,zz,w,.075,2.81+(zz-z)*dy/d,.075,'#4c2d23')}
+ // Fill the garage wall-to-roof junctions, leaving the garden side intentionally open.
+ for(let j=0;j<13;j++){const zz=z+j*d/13;beam(6.10,zz,.15,d/13+.002,2.70,.14+(zz-z+d/26)*dy/d,'#b49a67')}beam(x,z,w,.15,2.70,.15,'#b49a67');beam(x,-.15,w,.15,2.70,.44,'#b49a67');
  for(let j=0;j<13;j++)for(let i=0;i<14;i++){const zz=z+j*d/13,xx=x+i*w/14;const tile=beam(xx,zz,w/14+.012,d/13+.022,2.91+(zz-z+d/26)*dy/d,.055,i%3===0?'#a85740':'#92503d');tile.rotation.x=-angle}
 }
 function upperGarageDetails(make,Y){
@@ -474,7 +476,7 @@ function upperGarageDetails(make,Y){
  ctx.fillStyle='#8b8277';ctx.fillRect(0,0,512,512);
  const tones=['#d6c8b4','#c7b7a1','#b8afa0','#c5bda9','#e0d5c3','#a79e94'];
  for(let j=0;j<9;j++)for(let i=0;i<10;i++){const k=j*11+i,quad=[pts[k],pts[k+1],pts[k+12],pts[k+11]];ctx.beginPath();quad.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=tones[Math.floor(rnd()*tones.length)];ctx.fill();ctx.strokeStyle='#918779';ctx.lineWidth=2;ctx.stroke()}
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.95});floor.material.dispose();floor.material=[new THREE.MeshStandardMaterial({color:'#bfb09b'}),new THREE.MeshStandardMaterial({color:'#bfb09b'}),mat,new THREE.MeshStandardMaterial({color:'#bfb09b'}),new THREE.MeshStandardMaterial({color:'#bfb09b'}),new THREE.MeshStandardMaterial({color:'#bfb09b'})];
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.95});floor.material.dispose();floor.material=mat;
  for(const xx of [x,x+w-.10])make(xx,z,.10,d,Y,.48,gray);
  for(const zz of [z,z+d-.10])make(x,zz,w,.10,Y,.48,gray);
  make(x+.10,z+.10,w-.20,d-.20,Y+.10,.32,'#514238');
