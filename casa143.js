@@ -191,6 +191,39 @@ function settings(section,r){if(section==='update')return updatePage();if(sectio
 return crumb('Casa','#casa')+'<h1>Configurações</h1><h2>Projeto</h2><div class="list">'+link('Intensidade da iluminação','Todos os ambientes e grupos de luz',route('settings','lights'),'bolt')+link('Navegação 3D','Velocidade e direção do olhar',route('settings','camera'),'settings')+link('Referências técnicas','Medidas, equipamentos, nichos e orientações',route('settings','references'),'plan')+'</div><h2>Aplicativo</h2><div class="list">'+link('Alternar tema','Claro ou escuro','theme','settings')+link('Atualizar aplicativo',documentVersion(),route('settings','update'),'settings')+link('Instalar aplicativo','Adicionar à tela inicial','install-app','house')+'</div><div id="update-status" class="small"></div><div class="card"><strong>Minha Casa · '+esc(documentVersion())+'</strong><p>Marcações dos pontos de instalação salvas localmente neste aparelho. Projeto arquitetônico preservado.</p></div>'}
 function overlay(on){host.style.display=on?'block':'none';for(const x of document.body.children){if(x!==host&&['HEADER','MAIN','NAV','DIV'].includes(x.tagName))x.inert=on}document.body.classList.toggle('casa122-viewer',!on);if(on){host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');viewer=false}}
 const backStyle=document.createElement('style');backStyle.textContent='.top .navback,.top .navclose{display:grid!important;place-items:center;min-width:42px;min-height:42px;font-size:22px;border:1px solid var(--line);border-radius:10px}.top .navclose{font-size:24px}';sh.append(backStyle);const shareStyle=document.createElement('style');shareStyle.textContent='.top .share-top{flex:none;color:var(--accent)}.top .share-top .ico{width:21px;height:21px}.top .grow{min-width:0}.top .title{overflow-wrap:normal}@media(max-width:360px){.top .share-top{min-width:36px}}';sh.append(shareStyle);
+/* v243: responsive home only; keep player and technical views independent. */
+const homeResponsive=document.createElement('style');homeResponsive.textContent=`
+:host([home]) .app{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+:host([home]) .top{width:100%;min-width:0;gap:8px;min-height:0;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));flex-wrap:wrap}
+:host([home]) .top .grow{flex:1 1 100px;min-width:0}
+:host([home]) .top .title{font-size:clamp(15px,4.4vw,18px);line-height:1.2;overflow-wrap:anywhere}
+:host([home]) .top .iconbtn{flex:0 0 44px;width:44px;min-width:44px;height:44px}
+:host([home]) .update-top{flex:none;min-height:44px;padding-inline:8px;gap:5px}
+:host([home]) .content{width:100%;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:clamp(10px,3vw,24px) max(12px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+:host([home]) .wrap{width:100%;min-width:0;max-width:900px}
+:host([home]) .home-main-list,:host([home]) .home-hero{min-width:0;max-width:100%}
+:host([home]) .home-main-list .linkrow{min-width:0;min-height:56px}
+:host([home]) .home-main-list .small{display:block;overflow-wrap:anywhere}
+:host([home]) .player-first .btn{white-space:normal;min-width:0}
+@media(max-width:380px){
+:host([home]) .top{gap:6px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+:host([home]) .top .grow{flex-basis:88px}
+:host([home]) .update-top{font-size:12px;padding-inline:7px}
+:host([home]) .home-hero{padding:14px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:600px){
+:host([home]) .top{padding-block:max(4px,env(safe-area-inset-top)) 4px}
+:host([home]) .content{padding-top:10px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+:host([home]) .wrap{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);column-gap:12px;align-items:start}
+:host([home]) .wrap>h1,:host([home]) .wrap>p{grid-column:1/-1}
+:host([home]) .wrap>h1{font-size:20px}
+:host([home]) .wrap>p{margin:4px 0 10px}
+:host([home]) .home-hero{grid-column:1;margin:0;padding:14px}
+:host([home]) .home-main-list{grid-column:2}
+:host([home]) .home-main-list .linkrow{padding:8px 10px;min-height:48px}
+}
+`;sh.append(homeResponsive);
+
 const vc=document.createElement('style');vc.textContent='body.casa122-viewer .appHeader{background:var(--app-surface,#fff);color:var(--app-text,#263746);gap:8px}body.casa122-viewer .appBrand h1{font-size:15px}body.casa122-viewer .appBrand small{font-size:11px}body.casa122-viewer #appNav{gap:4px}body.casa122-viewer #appNav button{font-size:11px}body.casa122-viewer #appNav button[data-bottom=view] .appNavIcon{background:transparent}body.casa122-viewer #appNav button[data-bottom=settings]{display:none!important}body.casa122-viewer #appNav .casa-new-nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;flex:1;border:0;background:var(--app-surface,#fff);color:var(--app-text,#263746)}body.casa122-viewer #appNav .casa-new-nav svg{width:20px!important;height:20px!important;min-height:0!important;background:none!important}body.casa122-viewer #appNav .casa-new-nav span{font-size:11px}body.casa122-viewer .appHeader .uiRoomField{margin-left:auto}';document.head.append(vc);
 const logo=document.querySelector('.appLogo'),oldLogo=logo?.innerHTML;
 if(logo){logo.setAttribute('role','button');logo.tabIndex=0;logo.title='Voltar ao menu principal';logo.setAttribute('aria-label','Voltar ao menu principal');logo.style.cursor='pointer';logo.innerHTML='<svg class="appIcon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';logo.addEventListener('click',()=>{go(mainHouseRoute)});logo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(mainHouseRoute)}})}
@@ -292,7 +325,7 @@ async function renderRoute(){
  if(fullActive())try{await toggleFullscreen()}catch(e){console.error(e)}
  if(serial!==generation)return;
  closeElevFull();if(cameraMode==='walk')setCameraMode('orbit');if(typeof resetCasaFloor==='function')resetCasaFloor();playerActive=false;document.body.classList.remove('casa-player');overlay(true);updatingViewer=false;
- const tab=a[0];last=target;current={tab,r:a[1],id:a[2]};
+ const tab=a[0];last=target;current={tab,r:a[1],id:a[2]};host.toggleAttribute('home',target===mainHouseRoute);
  top.innerHTML='<button type="button" class="navback" data-go="nav-back" aria-label="Voltar" title="Voltar">←</button><div class="grow"><div class="title">'+({obra:'Obra',settings:'Ajustes',casa:'Minha Casa'}[tab]||'Minha Casa')+'</div><div class="sub">'+esc(documentVersion())+'</div></div><button type="button" class="navclose" data-go="return-model" aria-label="Voltar à casa" title="Voltar à casa">×</button>';
  const point=a[2]?.startsWith('point-')?utilityModel().find(x=>x.id===a[2].slice(6)):null;
  const html=tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():a[1]==='granitos'?granitePage():point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
