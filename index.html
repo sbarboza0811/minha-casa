@@ -904,7 +904,7 @@ function walkCabinetAction(first,axis,face,a,sign,kind,index=0){
 
 function walkFloorZones(){
  const q=lavaboSpec(),a=rearSpec(),e=exteriorSpec(),R=p.W-p.S,H=p.K+p.L;
- return [...(casaFloor!=='lower'?[{x:0,z:-5.15,w:6.1,d:21.38}]:[]),{x:p.T/2,z:p.T/2,w:p.W-p.T/2,d:p.K-p.T/2},{x:R,z:p.K,w:p.S,d:p.L},{x:q.bx,z:q.z,w:p.BW,d:p.BH},{x:a.lx,z:a.z,w:a.lw,d:a.ld},{x:a.x,z:a.z,w:a.w,d:a.d},{x:e.inner,z:e.z,w:Math.max(0,e.right-e.inner),d:Math.max(0,e.end-e.z)},{x:R-LIVING_SIDE_T,z:p.K+1.10,w:LIVING_SIDE_T+.02,d:.80},{x:R-LIVING_SIDE_T,z:p.K+4.71,w:LIVING_SIDE_T+.02,d:2.73},{x:Math.min(R+.26,a.lr-.84-.075),z:H,w:.84,d:LIVING_END_T+.02},{x:p.W-2.68,z:H,w:2.32,d:LIVING_END_T+.02}];
+ return [...(casaFloor!=='lower'&&walkFloorY>upperLevel()-.33?[{x:0,z:-5.15,w:6.1,d:21.38}]:[]),{x:p.T/2,z:p.T/2,w:p.W-p.T/2,d:p.K-p.T/2},{x:R,z:p.K,w:p.S,d:p.L},{x:q.bx,z:q.z,w:p.BW,d:p.BH},{x:a.lx,z:a.z,w:a.lw,d:a.ld},{x:a.x,z:a.z,w:a.w,d:a.d},{x:e.inner,z:e.z,w:Math.max(0,e.right-e.inner),d:Math.max(0,e.end-e.z)},{x:R-LIVING_SIDE_T,z:p.K+1.10,w:LIVING_SIDE_T+.02,d:.80},{x:R-LIVING_SIDE_T,z:p.K+4.71,w:LIVING_SIDE_T+.02,d:2.73},{x:Math.min(R+.26,a.lr-.84-.075),z:H,w:.84,d:LIVING_END_T+.02},{x:p.W-2.68,z:H,w:2.32,d:LIVING_END_T+.02}];
 }
 function walkInFloor(x,z,zones=walkFloorZones()){return zones.some(a=>x>=a.x-.025&&x<=a.x+a.w+.025&&z>=a.z-.025&&z<=a.z+a.d+.025)}
 function walkClear(x,z,boxes,zones,r=walkRadius){return walkInFloor(x,z,zones)&&!boxes.some(b=>{const dx=Math.max(b.minX-x,0,x-b.maxX),dz=Math.max(b.minZ-z,0,z-b.maxZ);return dx*dx+dz*dz<r*r})}
