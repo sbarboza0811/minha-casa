@@ -72,7 +72,7 @@ case 'innerstairs':return [['Largura',m(stair.width)],['Vão em L',m(stair.openA
 case 'outerstairs':{const x=exteriorSpec();return [['Degraus',String(x.n)],['Largura',m(x.stepW)],['Pisada / espelho',m(x.tread)+' / '+m(x.rise)]]}
 case 'drain':{const x=exteriorSpec();return [['Comprimento pretendido',m(x.drainTarget)],['Comprimento modelado',m(x.drainW)]]}
 case 'outersink':{const x=exteriorSpec();return [['Bancada modelada',m(x.sinkD)+' × '+m(x.sinkW)]]}
-case 'bathwindow':return [['Janela modelada',m(lavaboSpec().window.w)+' × 0,50 m']];
+case 'bathwindow':{const q=lavaboSpec(),w=q.window;return [['Janela modelada',m(w.w)+' × '+m(w.h)],['Peitoril (piso acabado)',m(w.sill)],['Distância da parede lateral',m(w.x-q.bx)]];}
 case 'kfloor':case 'lfloor':case 'laundryfloor':return [['Piso previsto','Embramaco Vogue Plus · 83 × 83 cm'],['Rodapé previsto','15 cm']];
 case 'bathfinish':return [['Piso e laterais','Cimento Marfim Satin · 90 × 90 cm'],['Parede do fundo','Terrazzo Veneziano Avorio · 90 × 90 cm']];
 default:return []}};
