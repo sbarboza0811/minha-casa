@@ -188,7 +188,7 @@ async function runUpdate(){
  finally{observer.disconnect();checkingUpdate=navigating;refresh()}
 }
 function settings(section,r){if(section==='update')return updatePage();if(section==='references')return references();if(section==='lights')return lights(r);if(section==='camera')return crumb('Configurações','#settings')+'<h1>Navegação 3D</h1><div class="card">'+control('nav3dSpeed','Velocidade de movimentação')+'<p>Controle de 0,5× a 5×.</p></div><h2>Direção do olhar</h2><div class="list"><label class="row"><input type="checkbox" class="checkbox" data-look="x" '+(lookDirection.x?'checked':'')+'> Inverter horizontal</label><label class="row"><input type="checkbox" class="checkbox" data-look="y" '+(lookDirection.y?'checked':'')+'> Inverter vertical</label></div>'+btn('Abrir visualizador',route('viewer','all','3d'),'cube','btn primary');
-return crumb('Casa','#casa')+'<h1>Configurações</h1><h2>Projeto</h2><div class="list">'+link('Intensidade da iluminação','Todos os ambientes e grupos de luz',route('settings','lights'),'bolt')+link('Navegação 3D','Velocidade e direção do olhar',route('settings','camera'),'settings')+link('Referências técnicas','Medidas, equipamentos, nichos e orientações',route('settings','references'),'plan')+'</div><h2>Aplicativo</h2><div class="list">'+link('Alternar tema','Claro ou escuro','theme','settings')+link('Atualizar aplicativo',documentVersion(),route('settings','update'),'settings')+link('Instalar aplicativo','Adicionar à tela inicial','install-app','house')+'</div><div id="update-status" class="small"></div><div class="card"><strong>Minha Casa · '+esc(documentVersion())+'</strong><p>Marcações dos pontos de instalação salvas localmente neste aparelho. Projeto arquitetônico preservado.</p></div>'}
+return crumb('Casa','#casa')+'<h1>Configurações</h1><h2>Projeto</h2><div class="list">'+link('Intensidade da iluminação','Todos os ambientes e grupos de luz',route('settings','lights'),'bolt')+link('Navegação 3D','Velocidade e direção do olhar',route('settings','camera'),'settings')+link('Referências técnicas','Medidas, equipamentos, nichos e orientações',route('settings','references'),'plan')+'</div><h2>Aplicativo</h2><div class="list">'+link('Alternar tema','Claro ou escuro','theme','settings')+link('Atualizar aplicativo',documentVersion(),route('settings','update'),'settings')+link('Instalar aplicativo','Adicionar à tela inicial','install-app','house')+'</div><h2>Experimental</h2><div class="list">'+link('Modo Jogador Simplificado (Beta)','Navegação por toque','open-lab-touch','cube')+'</div><div id="update-status" class="small"></div><div class="card"><strong>Minha Casa · '+esc(documentVersion())+'</strong><p>Marcações dos pontos de instalação salvas localmente neste aparelho. Projeto arquitetônico preservado.</p></div>'}
 function overlay(on){host.style.display=on?'block':'none';for(const x of document.body.children){if(x!==host&&['HEADER','MAIN','NAV','DIV'].includes(x.tagName))x.inert=on}document.body.classList.toggle('casa122-viewer',!on);syncHomeViewport();if(on){host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');viewer=false}}
 const backStyle=document.createElement('style');backStyle.textContent='.top .navback,.top .navclose{display:grid!important;place-items:center;min-width:42px;min-height:42px;font-size:22px;border:1px solid var(--line);border-radius:10px}.top .navclose{font-size:24px}';sh.append(backStyle);const shareStyle=document.createElement('style');shareStyle.textContent='.top .share-top{flex:none;color:var(--accent)}.top .share-top .ico{width:21px;height:21px}.top .grow{min-width:0}.top .title{overflow-wrap:normal}@media(max-width:360px){.top .share-top{min-width:36px}}';sh.append(shareStyle);
 
@@ -364,7 +364,7 @@ async function shareCasaApp(){
  }
  try{await copy(url);notify('Link copiado!');return}catch(e){window.prompt('Copie o link do aplicativo:',url)}
 }
-function action(a){if(a==='copy-granites'){copy(graniteText()).then(()=>notify('Medidas copiadas!')).catch(()=>window.prompt('Copie as medidas:',graniteText()));return}if(a==='share-granites'){shareGranites();return}if(a==='share-app'){shareCasaApp();return}if(a==='nav-back'){navBack();return}if(a==='return-model'){returnToModel();return}if(a.startsWith('#')){go(a);return}if(a==='reset-light'){el('casaLightSliders').querySelector('button')?.click();renderRoute();return}if(a==='open-update'){autoCheckUpdate=true;go('#settings/update');return}if(a==='check-update'){runUpdate();return}if(a==='apply-update'){el('applyCasaUpdate').click();return}if(a==='install-app'){el('installCasa').click();notify(el('installHelp').textContent||'Use o menu do navegador para instalar, se disponível.');return}if(a==='theme'){applyAppTheme(document.documentElement.dataset.theme!=='dark');host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');return}}
+function action(a){if(a==='open-lab-touch'){labUnlocked=true;go(labRoute);return}if(a==='copy-granites'){copy(graniteText()).then(()=>notify('Medidas copiadas!')).catch(()=>window.prompt('Copie as medidas:',graniteText()));return}if(a==='share-granites'){shareGranites();return}if(a==='share-app'){shareCasaApp();return}if(a==='nav-back'){navBack();return}if(a==='return-model'){returnToModel();return}if(a.startsWith('#')){go(a);return}if(a==='reset-light'){el('casaLightSliders').querySelector('button')?.click();renderRoute();return}if(a==='open-update'){autoCheckUpdate=true;go('#settings/update');return}if(a==='check-update'){runUpdate();return}if(a==='apply-update'){el('applyCasaUpdate').click();return}if(a==='install-app'){el('installCasa').click();notify(el('installHelp').textContent||'Use o menu do navegador para instalar, se disponível.');return}if(a==='theme'){applyAppTheme(document.documentElement.dataset.theme!=='dark');host.toggleAttribute('dark',document.documentElement.dataset.theme==='dark');return}}
 sh.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();action(b.dataset.go)}});sh.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-go]')){e.preventDefault();action(e.target.dataset.go)}});
 sh.addEventListener('input',e=>{const t=e.target;if(t.dataset.proxy&&t.type==='range'){const original=el(t.dataset.proxy);original.value=t.value;original.dispatchEvent(new Event('input',{bubbles:true}));const value=sh.querySelector('#value-'+t.dataset.proxy);if(value)value.textContent=t.value+(t.dataset.proxy.startsWith('casaDimmer_')?'%':'×');return}if(t.id==='point-search'){const r=current.id||'all',q=norm(t.value);sh.querySelector('#point-list').innerHTML=pointRows(utilityModel().filter(x=>(r==='all'||netRoom(x)===r)&&norm([x.id,x.name,utilityGroup(x),pointNames[x.layer]].join(' ')).includes(q)));}});
 sh.addEventListener('change',e=>{const t=e.target;if(t.id==='obraFridgeModel'){setFridgeModel(t.value);sh.getElementById('obraFridgeInfo').textContent=fridgeInfo();return}if(t.dataset.look){lookDirection[t.dataset.look]=t.checked;save('minhaCasa.lookDirection',lookDirection);return}if(t.dataset.proxy){const original=el(t.dataset.proxy);original.value=t.value;original.dispatchEvent(new Event('change',{bubbles:true}));return}});
@@ -464,7 +464,7 @@ exDialog.addEventListener('click',e=>{if(e.target===exDialog){exDialog.hidden=tr
 exDialog.addEventListener('change',e=>{const t=e.target;if(!execState)return;if(t.dataset.exlayer){execLayer(t.dataset.exlayer,t.checked);renderExecDialog()}else if(t.dataset.exdone){markExecPoint(t.dataset.exdone,t.checked)}else if(t.dataset.exvisible){execPointVisibility[t.dataset.exvisible]=!t.checked;save('minhaCasa.execution.hidden',execPointVisibility);exApplyLayers()}else if(t.hasAttribute('data-expending')){execState.pendingOnly=t.checked;exApplyLayers()}});
 
 /* v270: hidden experimental navigation; no changes to normal player controls. */
-let labUnlocked=false,labActive=false,labTarget=null,labFrame=0,labPanel=null,labPress=null,labHold=null;
+let labUnlocked=false,labActive=false,labTarget=null,labFrame=0,labPanel=null,labPress=null;
 const labRoute='#lab/touch';
 function labStop(){labTarget=null;if(labFrame)cancelAnimationFrame(labFrame);labFrame=0}
 function labExit(){labStop();labActive=false;labUnlocked=false;document.body.classList.remove('casa-lab-touch');if(labPanel)labPanel.hidden=true;labPress=null}
@@ -474,12 +474,18 @@ function labWalkAt(clientX,clientY){
  if(!labActive||!renderer||!world||!camera||cameraMode!=='walk')return;
  const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),camera);ray.far=12;
- world.updateMatrixWorld(true);walkRebuildCollisions();const zones=walkFloorZones();
+ if(ray.ray.direction.y>=-.015){labSay('Toque no chão para andar');return}
+ world.updateMatrixWorld(true);const zones=walkFloorZones();let q=null;
+ // Skip furniture, doors and other objects when picking a ground target.
  for(const h of ray.intersectObjects(world.children,true)){
   const o=h.object;if(!o.isMesh||!labVisible(o)||o.userData.workCota||o.userData.ledWash||o.material?.depthTest===false||o.material?.transparent&&o.material.opacity<.2)continue;
   if(renderer.clippingPlanes?.some(p=>p.distanceToPoint(h.point)<-1e-5))continue;
-  const q=h.point,height=walkSurface(q.x,q.z),normal=h.face?.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(o.matrixWorld));
-  if(!normal||Math.abs(normal.y)<.7||Math.abs(q.y-height)>.18||!walkClear(q.x,q.z,walkBoxesAt(height),zones)){labSay('Toque em uma área livre do chão');return}
+  const v=h.point,height=walkSurface(v.x,v.z),normal=h.face?.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(o.matrixWorld));
+  if(normal&&normal.y>.7&&Math.abs(v.y-height)<.15&&Math.abs(height-walkFloorY)<2.9&&walkInFloor(v.x,v.z,zones)){q=v;break}
+ }
+ // An object can hide the floor: project the tap onto the current floor.
+ if(!q){const t=Math.min(12,(walkFloorY-ray.ray.origin.y)/ray.ray.direction.y);if(t<=0)return;q=ray.ray.at(t,new THREE.Vector3())}
+ if(Math.hypot(q.x-camera.position.x,q.z-camera.position.z)<.08){labSay('Toque mais adiante para andar');return}
   labStop();labTarget={x:q.x,z:q.z};labSay('Caminhando…');let last=0;
   const move=now=>{
    labFrame=0;if(!labActive||location.hash!==labRoute||!labTarget||cameraMode!=='walk'){labStop();return}
@@ -487,11 +493,9 @@ function labWalkAt(clientX,clientY){
    const dx=labTarget.x-camera.position.x,dz=labTarget.z-camera.position.z,d=Math.hypot(dx,dz);
    if(d<.075){labStop();labSay('Toque no chão · arraste para olhar');return}
    const x=camera.position.x,z=camera.position.z,step=Math.min(d,1.05*dt);walkMove(dx/d*step,dz/d*step);
-   if(Math.hypot(camera.position.x-x,camera.position.z-z)<.0005){labStop();labSay('Obstáculo · toque em outro ponto');return}
+   if(Math.hypot(camera.position.x-x,camera.position.z-z)<.0005){labStop();labSay('Parede ou limite do piso · toque em outro ponto');return}
    labFrame=requestAnimationFrame(move);
-  };labFrame=requestAnimationFrame(move);return;
- }
- labSay('Toque em uma área livre do chão');
+  };labFrame=requestAnimationFrame(move);
 }
 function labBuild(){
  if(labPanel)return;
@@ -509,7 +513,7 @@ function labBuild(){
  labPanel=document.createElement('div');labPanel.id='casaLabTouch';labPanel.hidden=true;
  labPanel.innerHTML='<div class="labTop"><span>Modo simplificado · Beta</span><button type="button" data-lab-exit>Voltar</button></div><div class="labBottom"><span class="labHint" data-lab-hint role="status">Toque no chão · arraste para olhar</span><select aria-label="Ir para ambiente" data-lab-room><option value="">Ir para um cômodo</option><option value="living">Sala</option><option value="kitchen">Cozinha</option><option value="lavabo">Lavabo</option><option value="laundry">Lavanderia</option><option value="rearSide">Área lateral</option><option value="exterior">Área externa</option><option value="upper">1º andar</option></select></div>';
  viewport.append(labPanel);
- labPanel.querySelector('[data-lab-exit]').onclick=()=>returnToModel();
+ labPanel.querySelector('[data-lab-exit]').onclick=()=>go('#settings');
  labPanel.querySelector('[data-lab-room]').onchange=e=>{const v=e.target.value;if(!labActive||!v)return;labStop();if(v==='upper')upperSpawn();else walkSpawn(v);e.target.value='';labSay('Toque no chão · arraste para olhar')};
  const onCanvas=e=>e.target===renderer?.domElement;
  cv.addEventListener('pointerdown',e=>{if(!labActive||!onCanvas(e)||!e.isPrimary||e.button!==0)return;labStop();labPress={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false}},true);
@@ -524,23 +528,5 @@ async function showLabTouch(){
  if(location.hash!==labRoute||!playerActive||cameraMode!=='walk')return;
  labBuild();labActive=true;document.body.classList.add('casa-lab-touch');labPanel.hidden=false;labSay('Toque no chão · arraste para olhar');
 }
-function labCancelHold(){if(labHold){clearTimeout(labHold.timer);labHold=null}}
-function labMenu(){
- const dialog=document.createElement('dialog');dialog.style.cssText='max-width:calc(100vw - 28px);width:340px;border:1px solid #cbd5df;border-radius:14px;padding:18px;background:var(--app-surface,#fff);color:var(--app-text,#263746);font:14px system-ui';
- dialog.innerHTML='<h2 style="font-size:17px;margin:0 0 12px">Funcionalidades experimentais</h2><p>Disponível apenas para este teste.</p><button type="button" data-lab-open style="width:100%;min-height:48px;margin-bottom:8px">Modo Jogador Simplificado (Beta)</button><button type="button" data-lab-close style="width:100%;min-height:44px">Cancelar</button>';
- document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
- dialog.querySelector('[data-lab-close]').onclick=()=>dialog.close();
- dialog.querySelector('[data-lab-open]').onclick=()=>{dialog.close();labUnlocked=true;go(labRoute)};
- dialog.showModal();
-}
-top.addEventListener('pointerdown',e=>{
- if(location.hash!==mainHouseRoute||e.button!==0||!e.isPrimary||!e.target.closest('.sub')||e.target.closest('.sub').textContent.trim()!==documentVersion())return;
- e.preventDefault();labCancelHold();labHold={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{labHold=null;labMenu()},5000)};
-});
-top.addEventListener('pointermove',e=>{if(labHold?.id===e.pointerId&&Math.hypot(e.clientX-labHold.x,e.clientY-labHold.y)>10)labCancelHold()});
-for(const ev of ['pointerup','pointercancel','pointerleave'])top.addEventListener(ev,labCancelHold);
-top.addEventListener('contextmenu',e=>{if(location.hash===mainHouseRoute&&e.target.closest('.sub'))e.preventDefault()});
-window.addEventListener('blur',labCancelHold);
-
 history.replaceState(null,'',mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
 })();
