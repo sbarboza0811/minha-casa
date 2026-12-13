@@ -314,6 +314,7 @@ async function showPlayer(room,work){
  updatingViewer=false;lastViewer=currentModelRoute();finishPlayerTransition();
 }
 function normalizeRoute(a){
+ if(a[0]==='lab')return labUnlocked&&a[1]==='touch'?labRoute:mainHouseRoute;
  const validPoint=a[0]==='casa'&&a[2]?.startsWith('point-')&&utilityModel().some(x=>x.id===a[2].slice(6));
  if(a[0]==='player')return route('player',names[a[1]]?a[1]:'all',a[2]==='work'?'work':'normal');
  if(a[0]==='viewer'&&a[2]==='walk')return mainHouseRoute;
@@ -332,11 +333,13 @@ function viewerError(e){
  wrap.innerHTML='<h1>Não foi possível abrir a vista</h1><p>O projeto foi preservado. Tente abrir outra vista.</p><div class="actions">'+btn('Planta 2D',route('viewer','all','2d','none','base'))+btn('3D externo',route('viewer','all','3d','none','base'))+btn('Ajustes','#settings')+'</div>';
 }
 async function renderRoute(){
+ if(location.hash!==labRoute&&(labActive||labUnlocked))labExit();
  rememberFolds();toolsMenu.hidden=true;
  const target=normalizeRoute(parse());if(location.hash!==target)history.replaceState(null,'',target);const a=parse();
  if(a[0]==='exec'){startExecution(a[1],a[2]).catch(e=>{stopExecution();viewerError(e)});return}
  if(execState)stopExecution();
  if(a[0]==='viewer'){showViewer(a[1],a[2],a[3],a[4]).catch(viewerError);return}
+ if(a[0]==='lab'){showLabTouch().catch(e=>{labExit();viewerError(e)});return}
  if(a[0]==='player'){showPlayer(a[1],a[2]==='work').catch(viewerError);return}
  const serial=++generation;
  if(playerActive||!playerLoading.hidden)beginPlayerTransition('Voltando ao menu…');
@@ -459,5 +462,85 @@ exBar.addEventListener('click',e=>{if(!execState)return;const b=e.target.closest
 exBar.addEventListener('change',e=>{if(e.target.id==='exec-scope'&&execState)go(route('exec',execState.r,e.target.value))});
 exDialog.addEventListener('click',e=>{if(e.target===exDialog){exDialog.hidden=true;return}const b=e.target.closest('button');if(!b)return;if(b.dataset.exdialog==='close'){exDialog.hidden=true;return}if(b.dataset.exdialog==='points'){openExecDialog('points');return}if(b.dataset.exfilter){execState.filter=b.dataset.exfilter;renderExecDialog();return}if(b.dataset.exaim){const id=b.dataset.exaim;selectExecPoint(id,true);exDialog.hidden=true}});
 exDialog.addEventListener('change',e=>{const t=e.target;if(!execState)return;if(t.dataset.exlayer){execLayer(t.dataset.exlayer,t.checked);renderExecDialog()}else if(t.dataset.exdone){markExecPoint(t.dataset.exdone,t.checked)}else if(t.dataset.exvisible){execPointVisibility[t.dataset.exvisible]=!t.checked;save('minhaCasa.execution.hidden',execPointVisibility);exApplyLayers()}else if(t.hasAttribute('data-expending')){execState.pendingOnly=t.checked;exApplyLayers()}});
+
+/* v270: hidden experimental navigation; no changes to normal player controls. */
+let labUnlocked=false,labActive=false,labTarget=null,labFrame=0,labPanel=null,labPress=null,labHold=null;
+const labRoute='#lab/touch';
+function labStop(){labTarget=null;if(labFrame)cancelAnimationFrame(labFrame);labFrame=0}
+function labExit(){labStop();labActive=false;labUnlocked=false;document.body.classList.remove('casa-lab-touch');if(labPanel)labPanel.hidden=true;labPress=null}
+function labSay(s){if(labPanel)labPanel.querySelector('[data-lab-hint]').textContent=s}
+function labVisible(o){for(let n=o;n;n=n.parent)if(!n.visible)return false;return true}
+function labWalkAt(clientX,clientY){
+ if(!labActive||!renderer||!world||!camera||cameraMode!=='walk')return;
+ const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),camera);ray.far=12;
+ world.updateMatrixWorld(true);walkRebuildCollisions();const zones=walkFloorZones();
+ for(const h of ray.intersectObjects(world.children,true)){
+  const o=h.object;if(!o.isMesh||!labVisible(o)||o.userData.workCota||o.userData.ledWash||o.material?.depthTest===false||o.material?.transparent&&o.material.opacity<.2)continue;
+  if(renderer.clippingPlanes?.some(p=>p.distanceToPoint(h.point)<-1e-5))continue;
+  const q=h.point,height=walkSurface(q.x,q.z),normal=h.face?.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(o.matrixWorld));
+  if(!normal||Math.abs(normal.y)<.7||Math.abs(q.y-height)>.18||!walkClear(q.x,q.z,walkBoxesAt(height),zones)){labSay('Toque em uma área livre do chão');return}
+  labStop();labTarget={x:q.x,z:q.z};labSay('Caminhando…');let last=0;
+  const move=now=>{
+   labFrame=0;if(!labActive||location.hash!==labRoute||!labTarget||cameraMode!=='walk'){labStop();return}
+   const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;
+   const dx=labTarget.x-camera.position.x,dz=labTarget.z-camera.position.z,d=Math.hypot(dx,dz);
+   if(d<.075){labStop();labSay('Toque no chão · arraste para olhar');return}
+   const x=camera.position.x,z=camera.position.z,step=Math.min(d,1.05*dt);walkMove(dx/d*step,dz/d*step);
+   if(Math.hypot(camera.position.x-x,camera.position.z-z)<.0005){labStop();labSay('Obstáculo · toque em outro ponto');return}
+   labFrame=requestAnimationFrame(move);
+  };labFrame=requestAnimationFrame(move);return;
+ }
+ labSay('Toque em uma área livre do chão');
+}
+function labBuild(){
+ if(labPanel)return;
+ const style=document.createElement('style');style.textContent=`
+ body.casa-lab-touch #walkOverlay{display:none!important}
+ #casaLabTouch[hidden]{display:none!important}
+ body.casa-lab-touch #casaLabTouch{position:absolute;inset:0;z-index:500;pointer-events:none;font:600 14px system-ui;color:#fff}
+ #casaLabTouch .labTop{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+ #casaLabTouch .labTop span,#casaLabTouch .labHint{background:#18232ddd;border-radius:9px;padding:9px 12px}
+ #casaLabTouch button,#casaLabTouch select{pointer-events:auto;min-height:48px;border:1px solid #aab6c4;border-radius:10px;background:#fff;color:#172735;font:650 15px system-ui;padding:10px 14px}
+ #casaLabTouch .labBottom{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+ #casaLabTouch .labBottom select{width:min(100%,340px)}
+ #casaLabTouch .labHint{font-size:13px;text-align:center;font-weight:500}
+ `;document.head.append(style);
+ labPanel=document.createElement('div');labPanel.id='casaLabTouch';labPanel.hidden=true;
+ labPanel.innerHTML='<div class="labTop"><span>Modo simplificado · Beta</span><button type="button" data-lab-exit>Voltar</button></div><div class="labBottom"><span class="labHint" data-lab-hint role="status">Toque no chão · arraste para olhar</span><select aria-label="Ir para ambiente" data-lab-room><option value="">Ir para um cômodo</option><option value="living">Sala</option><option value="kitchen">Cozinha</option><option value="lavabo">Lavabo</option><option value="laundry">Lavanderia</option><option value="rearSide">Área lateral</option><option value="exterior">Área externa</option><option value="upper">1º andar</option></select></div>';
+ viewport.append(labPanel);
+ labPanel.querySelector('[data-lab-exit]').onclick=()=>returnToModel();
+ labPanel.querySelector('[data-lab-room]').onchange=e=>{const v=e.target.value;if(!labActive||!v)return;labStop();if(v==='upper')upperSpawn();else walkSpawn(v);e.target.value='';labSay('Toque no chão · arraste para olhar')};
+ const onCanvas=e=>e.target===renderer?.domElement;
+ cv.addEventListener('pointerdown',e=>{if(!labActive||!onCanvas(e)||!e.isPrimary||e.button!==0)return;labStop();labPress={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false}},true);
+ cv.addEventListener('pointermove',e=>{if(labPress?.id===e.pointerId&&Math.hypot(e.clientX-labPress.x,e.clientY-labPress.y)>9)labPress.drag=true},true);
+ cv.addEventListener('pointerup',e=>{if(!labActive||labPress?.id!==e.pointerId)return;const press=labPress;labPress=null;if(!press.drag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<=9){lookPointer=null;e.stopImmediatePropagation();labWalkAt(e.clientX,e.clientY)}},true);
+ cv.addEventListener('pointercancel',()=>{labPress=null},true);
+ window.addEventListener('blur',()=>{if(labActive)labStop()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&labActive)labStop()});
+}
+async function showLabTouch(){
+ await showPlayer('all',false);
+ if(location.hash!==labRoute||!playerActive||cameraMode!=='walk')return;
+ labBuild();labActive=true;document.body.classList.add('casa-lab-touch');labPanel.hidden=false;labSay('Toque no chão · arraste para olhar');
+}
+function labCancelHold(){if(labHold){clearTimeout(labHold.timer);labHold=null}}
+function labMenu(){
+ const dialog=document.createElement('dialog');dialog.style.cssText='max-width:calc(100vw - 28px);width:340px;border:1px solid #cbd5df;border-radius:14px;padding:18px;background:var(--app-surface,#fff);color:var(--app-text,#263746);font:14px system-ui';
+ dialog.innerHTML='<h2 style="font-size:17px;margin:0 0 12px">Funcionalidades experimentais</h2><p>Disponível apenas para este teste.</p><button type="button" data-lab-open style="width:100%;min-height:48px;margin-bottom:8px">Modo Jogador Simplificado (Beta)</button><button type="button" data-lab-close style="width:100%;min-height:44px">Cancelar</button>';
+ document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.querySelector('[data-lab-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-lab-open]').onclick=()=>{dialog.close();labUnlocked=true;go(labRoute)};
+ dialog.showModal();
+}
+top.addEventListener('pointerdown',e=>{
+ if(location.hash!==mainHouseRoute||e.button!==0||!e.isPrimary||!e.target.closest('.sub')||e.target.closest('.sub').textContent.trim()!==documentVersion())return;
+ labCancelHold();labHold={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{labHold=null;labMenu()},5000)};
+});
+top.addEventListener('pointermove',e=>{if(labHold?.id===e.pointerId&&Math.hypot(e.clientX-labHold.x,e.clientY-labHold.y)>10)labCancelHold()});
+for(const ev of ['pointerup','pointercancel','pointerleave'])top.addEventListener(ev,labCancelHold);
+top.addEventListener('contextmenu',e=>{if(location.hash===mainHouseRoute&&e.target.closest('.sub'))e.preventDefault()});
+window.addEventListener('blur',labCancelHold);
+
 history.replaceState(null,'',mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
 })();
