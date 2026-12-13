@@ -464,18 +464,20 @@ exDialog.addEventListener('click',e=>{if(e.target===exDialog){exDialog.hidden=tr
 exDialog.addEventListener('change',e=>{const t=e.target;if(!execState)return;if(t.dataset.exlayer){execLayer(t.dataset.exlayer,t.checked);renderExecDialog()}else if(t.dataset.exdone){markExecPoint(t.dataset.exdone,t.checked)}else if(t.dataset.exvisible){execPointVisibility[t.dataset.exvisible]=!t.checked;save('minhaCasa.execution.hidden',execPointVisibility);exApplyLayers()}else if(t.hasAttribute('data-expending')){execState.pendingOnly=t.checked;exApplyLayers()}});
 
 /* v270: hidden experimental navigation; no changes to normal player controls. */
-let labUnlocked=false,labActive=false,labTarget=null,labFrame=0,labPanel=null,labPress=null;
+let labUnlocked=false,labActive=false,labTarget=null,labFrame=0,labPanel=null,labPress=null,labWorkBusy=false,labOriginalFilters=null;
 const labRoute='#lab/touch';
 function labStop(){labTarget=null;if(labFrame)cancelAnimationFrame(labFrame);labFrame=0}
-function labExit(){labStop();labActive=false;labUnlocked=false;document.body.classList.remove('casa-lab-touch');if(labPanel)labPanel.hidden=true;labPress=null}
+function labExit(){labStop();labActive=false;labUnlocked=false;document.body.classList.remove('casa-lab-touch');if(labPanel)labPanel.hidden=true;labPress=null;if(labOriginalFilters){[walkWorkElectric,walkWorkWater,walkWorkSizes,walkWorkDims,walkGraniteMeasures]=labOriginalFilters;labOriginalFilters=null;syncWalkWork()}}
 function labSay(s){if(labPanel)labPanel.querySelector('[data-lab-hint]').textContent=s}
 function labVisible(o){for(let n=o;n;n=n.parent)if(!n.visible)return false;return true}
 function labWalkAt(clientX,clientY){
- if(!labActive||!renderer||!world||!camera||cameraMode!=='walk')return;
+ if(!labActive||labWorkBusy||!renderer||!world||!camera||cameraMode!=='walk')return;
  const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),camera);ray.far=12;
+ world.updateMatrixWorld(true);
+ if(walkWorkMode){for(const h of ray.intersectObjects(world.children,true)){const o=h.object;if(!o.isMesh||!labVisible(o)||o.userData.workCota||o.userData.ledWash||o.material?.depthTest===false||o.material?.transparent&&o.material.opacity<.2)continue;if(renderer.clippingPlanes?.some(p=>p.distanceToPoint(h.point)<-1e-5))continue;if(o.userData.workPoint){const p=o.userData.workPoint;labSay(workPointName(p).join(' · ')+' · '+workCm(p.h)+' do chão');return}break}}
  if(ray.ray.direction.y>=-.015){labSay('Toque no chão para andar');return}
- world.updateMatrixWorld(true);const zones=walkFloorZones();let q=null;
+ const zones=walkFloorZones();let q=null;
  // Skip furniture, doors and other objects when picking a ground target.
  for(const h of ray.intersectObjects(world.children,true)){
   const o=h.object;if(!o.isMesh||!labVisible(o)||o.userData.workCota||o.userData.ledWash||o.material?.depthTest===false||o.material?.transparent&&o.material.opacity<.2)continue;
@@ -497,6 +499,34 @@ function labWalkAt(clientX,clientY){
    labFrame=requestAnimationFrame(move);
   };labFrame=requestAnimationFrame(move);
 }
+function labSyncWork(){
+ if(!labPanel)return;
+ const toggle=labPanel.querySelector('[data-lab-work]');
+ toggle.textContent=walkWorkMode?'Móveis':'Obra';toggle.setAttribute('aria-pressed',String(walkWorkMode));toggle.disabled=labWorkBusy;
+ labPanel.querySelector('[data-lab-filters]').hidden=!walkWorkMode;
+ const values={electric:walkWorkElectric,water:walkWorkWater,sizes:walkWorkSizes,dims:walkWorkDims,granite:walkGraniteMeasures};
+ for(const b of labPanel.querySelectorAll('[data-lab-filter]')){b.setAttribute('aria-pressed',String(values[b.dataset.labFilter]));b.disabled=labWorkBusy}
+}
+async function labChangeWork(kind){
+ if(!labActive||labWorkBusy||walkWorkBusy||cameraMode!=='walk')return;
+ labStop();labWorkBusy=true;labSyncWork();
+ try{
+  if(kind==='toggle'){
+   const pos=camera.position.clone(),target=controls.target.clone(),floor=walkFloorY,upper=casaUpperSpawn;
+   await toggleWalkWork();
+   if(labActive&&location.hash===labRoute&&cameraMode==='walk'){
+    camera.position.copy(pos);controls.target.copy(target);walkFloorY=floor;casaUpperSpawn=upper;camera.lookAt(controls.target);nav3dDirty=true;
+   }
+  }else if(walkWorkMode){
+   if(kind==='electric'||kind==='water')await changeWorkNetwork(kind);
+   else if(kind==='sizes')el('walkWorkSizes').click();
+   else if(kind==='dims')el('walkWorkDims').click();
+   else if(kind==='granite')toggleWalkGranite();
+  }
+  if(labActive)labSay(walkWorkMode?'Toque no chão para andar ou em um ponto técnico':'Toque no chão · arraste para olhar');
+ }catch(e){console.error(e);if(labActive)labSay('Não foi possível atualizar a obra. Tente novamente.')}
+ finally{labWorkBusy=false;labSyncWork()}
+}
 function labBuild(){
  if(labPanel)return;
  const style=document.createElement('style');style.textContent=`
@@ -509,11 +539,15 @@ function labBuild(){
  #casaLabTouch .labBottom{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
  #casaLabTouch .labBottom select{width:min(100%,340px)}
  #casaLabTouch .labHint{font-size:13px;text-align:center;font-weight:500}
+ #casaLabTouch .labTop{flex-wrap:wrap;gap:6px}#casaLabTouch .labTop span{font-size:12px;padding:8px}#casaLabTouch .labActions{display:flex;gap:6px;margin-left:auto}#casaLabTouch .labActions button{min-height:42px;padding:8px 12px}
+ #casaLabTouch .labFilters{pointer-events:none;position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 56px);left:12px;right:12px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}#casaLabTouch .labFilters[hidden]{display:none!important}#casaLabTouch .labFilters button{font-size:13px;min-height:40px;padding:7px 10px}#casaLabTouch button[aria-pressed=true]{background:#163d68;color:white;border-color:#90b6e2}#casaLabTouch button:disabled{opacity:.65}
  `;document.head.append(style);
  labPanel=document.createElement('div');labPanel.id='casaLabTouch';labPanel.hidden=true;
- labPanel.innerHTML='<div class="labTop"><span>Modo simplificado · Beta</span><button type="button" data-lab-exit>Voltar</button></div><div class="labBottom"><span class="labHint" data-lab-hint role="status">Toque no chão · arraste para olhar</span><select aria-label="Ir para ambiente" data-lab-room><option value="">Ir para um cômodo</option><option value="living">Sala</option><option value="kitchen">Cozinha</option><option value="lavabo">Lavabo</option><option value="laundry">Lavanderia</option><option value="rearSide">Área lateral</option><option value="exterior">Área externa</option><option value="upper">1º andar</option></select></div>';
+ labPanel.innerHTML='<div class="labTop"><span>Modo simplificado · Beta</span><div class="labActions"><button type="button" data-lab-work aria-pressed="false">Obra</button><button type="button" data-lab-exit>Voltar</button></div></div><div class="labFilters" data-lab-filters hidden role="group" aria-label="Filtros de obra"><button type="button" data-lab-filter="electric">Elétrica</button><button type="button" data-lab-filter="water">Canos</button><button type="button" data-lab-filter="sizes">Tamanhos</button><button type="button" data-lab-filter="dims">Distâncias</button><button type="button" data-lab-filter="granite">Granitos</button></div><div class="labBottom"><span class="labHint" data-lab-hint role="status">Toque no chão · arraste para olhar</span><select aria-label="Ir para ambiente" data-lab-room><option value="">Ir para um cômodo</option><option value="living">Sala</option><option value="kitchen">Cozinha</option><option value="lavabo">Lavabo</option><option value="laundry">Lavanderia</option><option value="rearSide">Área lateral</option><option value="exterior">Área externa</option><option value="upper">1º andar</option></select></div>';
  viewport.append(labPanel);
- labPanel.querySelector('[data-lab-exit]').onclick=()=>go('#settings');
+ labPanel.querySelector('[data-lab-exit]').onclick=()=>{if(!labWorkBusy)go('#settings')};
+ labPanel.querySelector('[data-lab-work]').onclick=()=>labChangeWork('toggle');
+ for(const b of labPanel.querySelectorAll('[data-lab-filter]'))b.onclick=()=>labChangeWork(b.dataset.labFilter);
  labPanel.querySelector('[data-lab-room]').onchange=e=>{const v=e.target.value;if(!labActive||!v)return;labStop();if(v==='upper')upperSpawn();else walkSpawn(v);e.target.value='';labSay('Toque no chão · arraste para olhar')};
  const onCanvas=e=>e.target===renderer?.domElement;
  cv.addEventListener('pointerdown',e=>{if(!labActive||!onCanvas(e)||!e.isPrimary||e.button!==0)return;labStop();labPress={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false}},true);
@@ -526,7 +560,7 @@ function labBuild(){
 async function showLabTouch(){
  await showPlayer('all',false);
  if(location.hash!==labRoute||!playerActive||cameraMode!=='walk')return;
- labBuild();labActive=true;document.body.classList.add('casa-lab-touch');labPanel.hidden=false;labSay('Toque no chão · arraste para olhar');
+ labBuild();labOriginalFilters=[walkWorkElectric,walkWorkWater,walkWorkSizes,walkWorkDims,walkGraniteMeasures];labActive=true;document.body.classList.add('casa-lab-touch');labPanel.hidden=false;labSyncWork();labSay('Toque no chão · arraste para olhar');
 }
 history.replaceState(null,'',mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
 })();
