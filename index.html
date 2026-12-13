@@ -2680,10 +2680,10 @@ function kitchenStations(){const left=p.IX-p.IW/2,top=p.IY-p.IH/2;return [
 {id:'E10',name:'Preparo',count:3,face:'island',x:left+penLowWidth()-PEN_DIVIDER_STONE,z:top+p.IH-.25,h:(PEN_LOW+PEN_HIGH-PEN_STONE)/2},
 {id:'E21',name:'Divisória de granito · lado parede',count:2,face:'island',x:left+penLowWidth()-PEN_DIVIDER_STONE,z:top+.55,h:(PEN_LOW+PEN_HIGH-PEN_STONE)/2},
 {id:'E22',name:'Divisória de granito · ponta livre',count:2,face:'island',x:left+penLowWidth()-PEN_DIVIDER_STONE,z:top+p.IH-.55,h:(PEN_LOW+PEN_HIGH-PEN_STONE)/2},
-{id:'E8',name:'Café',count:3,face:'north',x:p.T/2+.60+.155,z:.10,h:1.10},
-{id:'E3',name:'Bancada lateral · panelas elétricas',count:2,face:'west',x:.10,z:3.73,h:1.10},
-{id:'E2',name:'Antes da pia · liquidificador e preparo',count:2,face:'west',x:.10,z:.91,h:1.10},
-{id:'E23',name:'Bancada lateral · air fryer',count:2,face:'west',x:.10,z:3.02,h:1.10}]}
+{id:'E8',name:'Café',count:3,face:'north',x:.80,z:.10,h:1.20},
+{id:'E3',name:'Bancada lateral · panelas elétricas',count:2,face:'west',x:.10,z:p.K-.95,h:1.20},
+{id:'E2',name:'Antes da pia · liquidificador e preparo',count:2,face:'west',x:.10,z:p.K-.30,h:1.20},
+{id:'E23',name:'Bancada lateral · air fryer',count:2,face:'west',x:.10,z:.84,h:1.20}]}
 function portableModel(){const left=p.IX-p.IW/2,top=p.IY-p.IH/2;return [
 {kind:'air',name:'Air fryer',face:'island',x:left+.06,z:top+.86,w:.34,d:.34,h:.35},
 {kind:'pot',name:'Panela elétrica',face:'island',x:left+.05,z:top+.59,w:.33,d:.33,h:.30},
@@ -2727,18 +2727,18 @@ function utilityModel(){const {W,K,S,L,T,IX,IY,IW,IH}=p,R=W-S,H=K+L,b=K-T/2,q=la
 function add(layer,id,name,x,z,h,room,network,optional=false){arr.push({layer,id,name,x,z,h,room,network,optional})}
 const E=(id,n,x,z,h,room,net,opt)=>add('electric',id,n,x,z,h,room,net,opt);
 
-E('E1','Geladeira · tomada exclusiva atrás do aparelho',FRIDGE_X+FRIDGE.w/2,p.T/2,1.10,'kitchen','geladeira');
-E('E2','Bancada antes da pia · 2 tomadas',.10,.91,1.10,'kitchen','bancada');
-E('E3','Bancada lateral de apoio · 2 tomadas',.10,3.73,1.10,'kitchen','bancada');
-E('E23','Bancada lateral · air fryer · 2 tomadas',.10,3.02,1.10,'kitchen','bancada');
-E('E4','Lava-louças · ponta do armário da pia',p.T/2,2.44,.65,'kitchen','lava-louças');
-E('E5F','Forno · acesso lateral',towerX()-.135,b,1.10,'kitchen','forno');
-E('E5M','Micro-ondas · acesso lateral',towerX()-.135,b,1.30,'kitchen','micro');
+E('E1','Geladeira · tomada exclusiva atrás do aparelho',1.725,p.T/2,1.20,'kitchen','geladeira');
+E('E2','Bancada antes da pia · 2 tomadas',.10,K-.30,1.20,'kitchen','bancada');
+E('E3','Bancada lateral de apoio · 2 tomadas',.10,K-.95,1.20,'kitchen','bancada');
+E('E23','Bancada lateral · air fryer · 2 tomadas',.10,.84,1.20,'kitchen','bancada');
+E('E4','Lava-louças · ponta do armário da pia',p.T/2,K-1.33,.70,'kitchen','lava-louças');
+E('E5F','Forno e micro-ondas · caixa compartilhada',.875,b,1.20,'kitchen','forno');
+
 E('E6','Cooktop (indução ou acendimento)',cookX(),IY,.50,'kitchen','cooktop');
 E('E7','Coifa',cookX(),IY,2.55,'kitchen','coifa');
-E('E8','Cantinho do café · 3 tomadas',p.T/2+.60+.155,.10,1.10,'kitchen','bancada');
+E('E8','Cantinho do café · 3 tomadas',.80,.10,1.20,'kitchen','bancada');
 for(const s of kitchenStations().filter(s=>s.face==='island'))E(s.id,'Ilha · '+s.name+' · '+s.count+' tomadas',s.x,s.z,s.h,'kitchen','ilha');
-E('E11','Filtro de água (se elétrico) · ponta do armário de preparo',p.T/2,.94,.65,'kitchen','bancada',true);
+E('E11','Filtro de água (se elétrico) · ponta do armário de preparo',p.T/2,.84,.70,'kitchen','bancada',true);
 E('E12','TV / rack · acesso lateral',W,l.tv.z+l.tv.d+.22,.30,'living','sala');
 E('E13','Tomada sala',W-.18,K+2.0,.30,'living','sala');
 E('E14','Tomada sala',W-.18,H-1.1,.30,'living','sala');
@@ -2747,19 +2747,19 @@ const A=(id,n,x,z,h,room,net,opt)=>add('water',id,n,x,z,h,room,net,opt);
 
 
 
-A('AF1','Pia cozinha',p.T/2,2.06,.55,'kitchen','AF');
-A('ES1','Pia / sifão',p.T/2,2.06,.28,'kitchen','ES');A('AF2','Lava-louças / registro',p.T/2,2.88,.55,'kitchen','AF');A('ES2','Lava-louças / conexão sifonada',p.T/2,2.88,.28,'kitchen','ES');
-A('AF3','Geladeira com dispenser (se houver)',FRIDGE_X+FRIDGE.w/2+.25,p.T/2,.55,'kitchen','AF',true);A('AF4','Filtro',p.T/2,1.42,.55,'kitchen','AF');
+A('AF1','Pia cozinha',p.T/2,K-1.98,.50,'kitchen','AF');
+A('ES1','Pia / sifão',p.T/2,K-1.98,.40,'kitchen','ES');A('AF2','Lava-louças / registro',p.T/2,K-1.23,.60,'kitchen','AF');A('ES2','Lava-louças / conexão sifonada',p.T/2,K-1.23,.50,'kitchen','ES');
+A('AF3','Geladeira com dispenser (se houver)',1.725,p.T/2,.60,'kitchen','AF',true);A('AF4','Filtro',p.T/2,.84,.60,'kitchen','AF');
 A('AF5','Vaso / caixa acoplada',v.x-.12,v.z-.23,.25,'living','AF');A('ES3','Vaso sanitário',v.x,v.z,.04,'living','ES');
 A('AF6','Lavatório',s.x,q.z,.55,'living','AF');A('ES4','Lavatório / sifão',s.x,q.z,.38,'living','ES');
 A('RL1','Ralo sifonado (se necessário)',q.R-.35,q.z+p.BH-.35,.01,'living','ES',true);
 const Lp=(id,n,x,z,h,room,net)=>add('lighting',id,n,x,z,h,room,net);
-Lp('I1','Interruptor triplo · cozinha, LED e península',p.C1X,b,1.36,'kitchen','cozinha');
+Lp('I1','Interruptor triplo · cozinha, LED e península',p.C1X,b,1.20,'kitchen','cozinha');
 {const [,foot]=stWorld(stX1,stEnd);Lp('I8','Interruptor LED da escada interna',W,foot+.20,1.10,'kitchen','stair');const e=exteriorSpec();Lp('I9','Interruptor LED da escada externa',e.inner,Math.min(e.end-.12,e.z+e.run+.18),1.10,'exterior','exteriorStair');}
 // Aligned 2 x 3 grid; keep the first pair beyond the stair opening.
  for(const o of kitchenLightLayout())Lp(o.id,'Luminária redonda de luz geral da cozinha',o.x,o.z,2.698,'kitchen','cozinha');
 {const [ox]=stWorld(0,0),x=Math.min(IX,ox-.12);Lp('P1','Pendente preto da península',x,top+IH*.25,2.698,'kitchen','ilha');Lp('P2','Pendente preto da península',x,top+IH*.75,2.698,'kitchen','ilha')}
-for(const r of cabinetLedRuns().filter(r=>r.room==='kitchen')){const c=ledRunCenter(r);Lp(r.id,r.name,c.x,c.z,r.y-.016,'kitchen','LED')}
+for(const r of cabinetLedRuns().filter(r=>r.room==='kitchen')){const c=ledRunCenter(r);Lp(r.id,r.name,r.id==='LED2'?.80:r.id==='LED4'?.80:c.x,r.id==='LED1'?K-1.98:c.z,1.45,'kitchen','LED')}
  Lp('I4','Interruptor sala',W-.18,K+.28,1.10,'living','sala');
  // Two equally spaced rows; three matched pairs along the long room.
  const sx1=R+S*.25,sx2=W-S*.25;
@@ -2779,12 +2779,12 @@ Lp('I6','Interruptor lavabo',q.R-.17,q.z+.60,1.10,'living','lavabo');Lp('LB','Lu
  return arr}
 function visibleUtility(o){return uiRoom==='all'||o.room==='shared'||netRoom(o)===uiRoom}
 function utilityColor(o){return o.layer==='electric'?'#b77900':o.layer==='lighting'?(o.id.startsWith('I')?'#087c83':'#8261b8'):({AF:'#147cb4',ES:'#805437',})[o.network]||'#147cb4'}
-function utilityGroup(o){const id=o.id;if(id==='I8'||id==='I9')return 'Escada';if(['E19','AF7','ES5','AF8','ES6','RL2','I7','LL1','LED3'].includes(id))return 'Lavanderia';const groups={'Geladeira':['E1','AF3'],'Lava-louças':['E4','AF2','ES2'],'Pia da cozinha':['E2','AF1','ES1'],'Filtro de água':['E11','AF4'],'Torre quente':['E5F','E5M'],'Ilha':['E6','E10','E16','E21','E22','P1','P2'],'Coifa':['E7'],'Bancadas e café':['E3','E8','E23'],'Vaso sanitário':['AF5','ES3'],'Lavatório':['AF6','ES4','E15','LE'],'Lavabo':['RL1','I6','LB'],'Sala e jantar':['E12','E13','E14','I4','I5','PD']};for(const [g,ids] of Object.entries(groups))if(ids.includes(id))return g;return id.startsWith('LS')?'Sala e jantar':'Iluminação da cozinha'}
+function utilityGroup(o){const id=o.id;if(id==='I8'||id==='I9')return 'Escada';if(['E19','AF7','ES5','AF8','ES6','RL2','I7','LL1','LED3'].includes(id))return 'Lavanderia';const groups={'Geladeira':['E1','AF3'],'Lava-louças':['E4','AF2','ES2'],'Pia da cozinha':['E2','AF1','ES1'],'Filtro de água':['E11','AF4'],'Torre quente':['E5F'],'Ilha':['E6','E10','E16','E21','E22','P1','P2'],'Coifa':['E7'],'Bancadas e café':['E3','E8','E23'],'Vaso sanitário':['AF5','ES3'],'Lavatório':['AF6','ES4','E15','LE'],'Lavabo':['RL1','I6','LB'],'Sala e jantar':['E12','E13','E14','I4','I5','PD']};for(const [g,ids] of Object.entries(groups))if(ids.includes(id))return g;return id.startsWith('LS')?'Sala e jantar':'Iluminação da cozinha'}
 function utilityType(o){if(o.layer==='water')return ({AF:'Água fria',ES:'Esgoto',})[o.network]||'Água';if(o.layer==='lighting')return o.id==='I1'?'Interruptor triplo':o.id.startsWith('I')?'Interruptor':(o.id.startsWith('LED')||o.id==='LE')?'Fita LED':'Luminária';return 'Energia / tomada'}
 function utilityShort(o){const n={E2:'Antes da pia · 2 tomadas',E3:'Bancada lateral · 2 tomadas',E23:'Air fryer · 2 tomadas',E8:'Café · 3 tomadas',E10:'Ilha preparo · 3 tomadas',E16:'Ilha cocção · 3 tomadas',E21:'Divisória granito · lado parede · 2 tomadas',E22:'Divisória granito · ponta livre · 2 tomadas',E6:'Cooktop',AF1:'Água da pia',ES1:'Esgoto da pia',AF2:'Água lava-louças',ES2:'Esgoto lava-louças',AF3:'Água geladeira',AF4:'Água filtro',AF5:'Água do vaso',ES3:'Esgoto do vaso',AF6:'Água lavatório',ES4:'Esgoto lavatório',RL1:'Ralo',LB:'Luz lavabo',LE:'Fita LED do espelho',PD:'Luz mesa'};return n[o.id]||o.name}
 function utilityActive(o){return el(o.layer).checked&&visibleUtility(o)&&uiKindEnabled(o)&&(utilityFocus==='all'||utilityGroup(o)===utilityFocus)}
 const utilityIndex={
-electric:[['Geladeira','E1'],['Cantinho do café · 3 tomadas','E8'],['Bancada antes da pia · 2 tomadas','E2'],['Bancada lateral · 2 tomadas','E3'],['Bancada lateral · air fryer · 2 tomadas','E23'],['Lava-louças','E4'],['Forno e micro-ondas','E5F','E5M'],['Cooktop e coifa','E6','E7'],['Ilha · preparo · 3 tomadas','E10'],['Filtro (se elétrico)','E11'],['TV e rack','E12'],['Tomadas da sala','E13','E14'],['Tomada do lavabo','E15'],['Ilha · cocção elétrica · 3 tomadas','E16'],['Ilha · divisória de granito · 2 tomadas','E21'],['Ilha · divisória de granito · 2 tomadas','E22'],['Tomada da lavadora próxima ao tanque','E19']],
+electric:[['Geladeira','E1'],['Cantinho do café · 3 tomadas','E8'],['Bancada antes da pia · 2 tomadas','E2'],['Bancada lateral · 2 tomadas','E3'],['Bancada lateral · air fryer · 2 tomadas','E23'],['Lava-louças','E4'],['Forno e micro-ondas','E5F'],['Cooktop e coifa','E6','E7'],['Ilha · preparo · 3 tomadas','E10'],['Filtro (se elétrico)','E11'],['TV e rack','E12'],['Tomadas da sala','E13','E14'],['Tomada do lavabo','E15'],['Ilha · cocção elétrica · 3 tomadas','E16'],['Ilha · divisória de granito · 2 tomadas','E21'],['Ilha · divisória de granito · 2 tomadas','E22'],['Tomada da lavadora próxima ao tanque','E19']],
 lighting:[['Interruptor triplo · cozinha, LED e península','I1'],['Interruptor da sala','I4'],['Interruptor da mesa de jantar','I5'],['Interruptor do lavabo','I6'],['Luminárias redondas · luz geral da cozinha','LK1','LK2','LK3','LK4','LK5','LK6'],['Pendentes sobre a península','P1','P2'],['Fitas LED contínuas sob os armários','LED1','LED2','LED4','LED5'],['Luminárias redondas · luz geral da sala','LS1','LS2','LS3','LS4','LS5','LS6'],['Embutido sobre a mesa de jantar','PD'],['Luz do teto do lavabo','LB'],['Fita LED do espelho do lavabo','LE'],['Interruptor da lavanderia','I7'],['Interruptor da escada interna','I8'],['Interruptor da escada externa','I9'],['Embutido da lavanderia','LL1'],['LED da lavanderia','LED3']],
 water:[['Água fria da pia','AF1'],['Esgoto da pia','ES1'],['Água fria da lava-louças','AF2'],['Esgoto da lava-louças','ES2'],['Água fria da geladeira (opcional)','AF3'],['Água fria do filtro','AF4'],['Água fria do vaso','AF5'],['Esgoto do vaso','ES3'],['Água fria do lavatório','AF6'],['Esgoto do lavatório','ES4'],['Ralo (se necessário)','RL1'],['Água fria do tanque · torneira de parede','AF7'],['Esgoto do tanque','ES5'],['Água fria da lavadora','AF8'],['Esgoto da lavadora','ES6'],['Ralo sifonado da lavanderia','RL2']]};
 function utilityNumber(o){return utilityIndex[o.layer].findIndex(row=>row.slice(1).includes(o.id))+1}
@@ -2818,7 +2818,7 @@ function workPointAnchor(o){
  if(id==='I1')return {x:o.x,z:back,y:o.h,axis:'z',sign:-1,surface:'parede da torre quente'};
  if(id==='I8')return {x:W,z:o.z,y:o.h,axis:'x',sign:-1,surface:'parede lateral da escada interna'};
  if(id==='I9')return {x:o.x,z:o.z,y:o.h,axis:'x',sign:1,surface:'muro lateral da escada externa'};
- if(['E5F','E5M'].includes(id))return {x:o.x,z:back,y:o.h,axis:'z',sign:-1,surface:'parede da torre quente'};
+ if(['E5F'].includes(id))return {x:o.x,z:back,y:o.h,axis:'z',sign:-1,surface:'parede da torre quente'};
  if(['E2','E3','E23','E4','E11','AF1','AF2','AF4','ES1','ES2'].includes(id))return {x:wall,z:o.z,y:o.h,axis:'x',sign:1,surface:'parede da pia'};
  if(['E12','E13','E14','I4','I5'].includes(id))return {x:W,z:o.z,y:o.h,axis:'x',sign:-1,surface:'parede da sala'};
  if(['E15','AF5','AF6','ES4'].includes(id))return {x:o.x,z:q.z,y:o.h,axis:'z',sign:1,surface:'parede do lavabo'};
@@ -3264,7 +3264,7 @@ for(const fronts of [sink,fridge,tower,island])for(const o of [...fronts])if(o.k
 islandSeats.push(...islandWallPlan(left,top,p.IH).map(w=>obj(top+p.IH-w.z-w.d,0,w.d,w.h,'#b5afa6','structure')),obj(.03,0,p.IH-.03,PEN_HIGH-PEN_STONE,ISLAND_WOOD,'finishes'),obj(0,PEN_HIGH-PEN_STONE,p.IH,PEN_STONE,'#222325','finishes'),...stationElevation('islandSeat',o=>top+p.IH-o.z,obj));
 for(const st of stairParts()){const coords=st.poly.map(([x,z])=>stWorld(x,z)[1]);const a=Math.min(...coords),b=Math.max(...coords);stairs.push(obj(a,st.h-.075,Math.max(.025,b-a),.075,STAIR_WOOD,'stair'))}stairs.push(obj(stWorld(0,0)[1],stair.upper-.012,stair.width,.012,STAIR_WOOD,'stair'));
 
-return [wall('sink','Parede da pia',p.K,o=>p.K-o.z,['E2','E3','E23','E4','E11','LED1','AF1','ES1','AF2','ES2','AF4'],sink),wall('fridge','Parede da geladeira e café',p.W,o=>o.x,['E1','E8','AF3','LED4','LED5'],fridge),wall('tower','Parede da torre quente',R,o=>R-o.x,['E5F','E5M','I1','LED2'],tower),wall('stair','Parede da escada',p.K,o=>o.z,['I8'],stairs),wall('island','Ilha — lado de preparo',p.IH,o=>o.z-top,['E6','E7','E10','E16','E21','E22','P1','P2'],island,[],{section:true}),wall('islandSeats','Ilha — lado das banquetas',p.IH,o=>top+p.IH-o.z,[],islandSeats,[],{section:true})]
+return [wall('sink','Parede da pia',p.K,o=>p.K-o.z,['E2','E3','E23','E4','E11','LED1','AF1','ES1','AF2','ES2','AF4'],sink),wall('fridge','Parede da geladeira e café',p.W,o=>o.x,['E1','E8','AF3','LED4','LED5'],fridge),wall('tower','Parede da torre quente',R,o=>R-o.x,['E5F','I1','LED2'],tower),wall('stair','Parede da escada',p.K,o=>o.z,['I8'],stairs),wall('island','Ilha — lado de preparo',p.IH,o=>o.z-top,['E6','E7','E10','E16','E21','E22','P1','P2'],island,[],{section:true}),wall('islandSeats','Ilha — lado das banquetas',p.IH,o=>top+p.IH-o.z,[],islandSeats,[],{section:true})]
 }
 if(elevRoom==='laundry'){
  const a=rearSpec();
