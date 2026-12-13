@@ -1256,9 +1256,11 @@ function walkSpawn(room=uiRoom){if(casaFloor!=='lower'&&casaUpperSpawn&&room==='
 }
 function walkPenetration(x,z,boxes){let score=0;for(const b of boxes){const dx=Math.max(b.minX-x,0,x-b.maxX),dz=Math.max(b.minZ-z,0,z-b.maxZ),d=Math.hypot(dx,dz);if(d<walkRadius){const inside=d===0?Math.min(x-b.minX,b.maxX-x,z-b.minZ,b.maxZ-z):0;score+=walkRadius-d+Math.max(0,inside)}}return score}
 function markLabWall(m){if(m)m.userData.labMasonry=true;return m}
+let labMasonryWorld=null,labMasonryCache=[];
 function labMasonryBoxes(){
+ if(labMasonryWorld===world)return labMasonryCache;
  const meshes=new Set(wallMeshes.map(w=>w.m));world.traverse(o=>{if(o.userData.labMasonry)meshes.add(o)});const boxes=[];world.updateMatrixWorld(true);
- for(const m of meshes){if(!m?.isMesh||!m.visible)continue;const b=new THREE.Box3().setFromObject(m);if(!b.isEmpty())boxes.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z,minY:b.min.y,maxY:b.max.y})}return boxes;
+ for(const m of meshes){if(!m?.isMesh||!m.visible)continue;const b=new THREE.Box3().setFromObject(m);if(!b.isEmpty())boxes.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z,minY:b.min.y,maxY:b.max.y})}labMasonryWorld=world;labMasonryCache=boxes;return boxes;
 }
 function walkMove(dx,dz){
  if(!world||!camera)return;const beta=document.body.classList.contains('casa-lab-touch'),masonry=beta?labMasonryBoxes():null;if(!beta)walkRebuildCollisions();const zones=walkFloorZones(),v=camera.position.clone(),steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.06));let blocked=false;
