@@ -170,35 +170,34 @@ function electricalPage(){
  const left=p.IX-p.IW/2,top=p.IY-p.IH/2,foot=stWorld(stX1,stEnd)[1];
  const qx=p.W-.16,qz=Math.min(p.K-.32,foot+.30),hqd=1.50;
  const defs=[
- ['C01','Cooktop',10,'#dc2626',['E6']],
- ['C02','Forno',4,'#ea580c',['E5F']],
- ['C03','Micro-ondas',4,'#a16207',['E5F']],
- ['C04','Lava-louças',4,'#059669',['E4']],
- ['C05','Geladeira',4,'#475569',['E1']],
- ['C06','Península A',4,'#7c3aed',['E16','E21']],
- ['C07','Península B',4,'#db2777',['E22','E10']],
- ['C08','Bancada A',4,'#2563eb',['E3','E2']],
- ['C09','Bancada B',4,'#0891b2',['E8','E23']],
- ['C10','Filtro de água',2.5,'#854d0e',['E11']]
+ ['C01','Cooktop',10,'#dc2626',['E6'],'40–50 A',32,'Península'],
+ ['C02','Forno',4,'#ea580c',['E5F'],'20 A',25,'Torre quente'],
+ ['C03','Micro-ondas',4,'#a16207',['E5F'],'20 A',25,'Torre quente'],
+ ['C04','Lava-louças',4,'#059669',['E4'],'20 A',25,'Parede da pia'],
+ ['C05','Geladeira + café',4,'#2563eb',['E1','E8'],'20 A',25,'Parede da geladeira'],
+ ['C06','Península A',4,'#7c3aed',['E16','E21'],'20 A',25,'Península'],
+ ['C07','Península B',4,'#db2777',['E22','E10'],'20 A',25,'Península'],
+ ['C08','Bancada da pia + filtro',4,'#0d9488',['E2','E3','E23','E11'],'20 A',25,'Parede da pia']
  ];
  const fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1});
  const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
  const polyLen=path=>path.slice(1).reduce((n,v,i)=>n+dist(path[i],v),0);
- const cs=defs.map(([id,name,b,c,ids],i)=>{
+ const cs=defs.map(([id,name,b,c,ids,breaker,dn,region],i)=>{
    const dest=ids.map(k=>pts[k]).filter(Boolean);
    if(!dest.length)return null;
    const from=[qx,qz+i*.025-.11],right=p.W-.47-i*.06;
    const a=dest[0],x=a.x,z=a.z;
-   const north=['C05','C09','C10','C06'].includes(id),south=['C02','C03','C04','C08'].includes(id);
+   const north=['C05','C06'].includes(id),south=['C02','C03','C04','C08'].includes(id);
    let cross=north?Math.min(p.K-.45,Math.max(foot+.13,qz-.10)):south?p.K-.34-i*.04:Math.max(.20,Math.min(p.K-.25,z));
    const corridor=north?Math.min(p.IX-p.IW/2-.12,x+.14):south?Math.min(x+.16,p.IX-p.IW/2-.12):x+.12;
    let path=[from,[right,from[1]],[right,cross],[corridor,cross],[corridor,z],[x,z]];
    // Every group uses its own feed. Additional local segments belong only to that circuit.
    const paths=[path];
-   for(const v of dest.slice(1))paths.push([[a.x,a.z],[a.x,v.z],[v.x,v.z]]);
+   for(let j=1;j<dest.length;j++){const prev=dest[j-1],v=dest[j];paths.push([[prev.x,prev.z],[prev.x,v.z],[v.x,v.z]])}
    const routeM=paths.reduce((n,v)=>n+polyLen(v),0);
-   const wireM=3*(routeM+hqd+dest.reduce((n,v)=>n+v.h,0))*1.15;
-   return {id,name,b,c,ids,dest,paths,routeM,wireM};
+   const conduitM=(routeM+hqd+dest.reduce((n,v)=>n+v.h,0))*1.15;
+   const wireM=3*conduitM;
+   return {id,name,b,c,ids,dest,paths,routeM,wireM,conduitM,breaker,dn,region};
  }).filter(Boolean);
  const rect=(x,z,w,h,fill,stroke='#a5a8aa')=>'<rect x="'+x+'" y="'+z+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".016"/>';
  const label=(x,z,t,size=.12)=>'<text x="'+x+'" y="'+z+'" fill="#344054" font-size="'+size+'" text-anchor="middle">'+esc(t)+'</text>';
@@ -214,9 +213,17 @@ function electricalPage(){
  for(const v of c.dest){svg+='<circle cx="'+v.x+'" cy="'+v.z+'" r=".055" fill="'+c.c+'" stroke="#fff" stroke-width=".016"><title>'+esc(c.name+' · '+v.id)+'</title></circle>'}
  svg+='</g>'}
  svg+=qd+label(p.W/2,-.16,num(p.W)+' m')+'<text x="'+(p.W+.19)+'" y="'+p.K/2+'" transform="rotate(-90 '+(p.W+.19)+' '+p.K/2+')" font-size=".12" fill="#344054" text-anchor="middle">'+num(p.K)+' m</text></svg>';
- const sums={};for(const c of cs)sums[c.b]=(sums[c.b]||0)+c.wireM;
- const rows=cs.map(c=>'<div data-electric-row="'+c.id+'" style="display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span style="width:12px;height:12px;border-radius:3px;background:'+c.c+'"></span><span><strong>'+esc(c.id+' · '+c.name)+'</strong><br><small>'+esc(c.ids.join(' + '))+' · '+num(c.b)+' mm²</small></span><strong style="white-space:nowrap">'+fmt(c.wireM)+' m</strong></div>').join('');
- return crumb('Minha Casa','#casa')+'<h1>Distribuição elétrica</h1><p>Cozinha · 220 V · 13 circuitos previstos, sem coifa. Traçados independentes propostos pelo piso.</p><label for="electricalCircuitSelect">Circuito</label><select id="electricalCircuitSelect" style="width:100%;padding:10px;margin:6px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"><option value="all">Todos os circuitos</option>'+cs.map(c=>'<option value="'+c.id+'">'+esc(c.id+' · '+c.name)+'</option>').join('')+'</select>'+svg+'<p class="small">QD na parede ao final da escada (posição e altura de 1,50 m estimadas). Cores identificam circuitos, não cores de condutores. Cruzamentos não são emendas. Rotas ilustrativas; conferir pilares, conduítes e caixas em obra.</p><h2>Circuitos pelo piso</h2><div class="card">'+rows+'</div><h2>Metragem calculada no desenho</h2><div class="card">'+Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>'<div class="row"><div class="grow"><strong>'+num(b)+' mm²</strong><div class="small">3 condutores · reserva de 15%</div></div><strong>'+fmt(v)+' m</strong></div>').join('')+'<div class="row"><div class="grow"><strong>Subtotal dos 10 circuitos</strong></div><strong>'+fmt(cs.reduce((n,c)=>n+c.wireM,0))+' m</strong></div></div><h2>Fora do traçado de piso</h2><div class="list"><div class="row"><div class="grow"><strong>C11 · Torneira elétrica</strong><div class="small">6 mm² · ponto não confirmado</div></div><span>A medir</span></div><div class="row"><div class="grow"><strong>C12 · Iluminação do teto</strong><div class="small">1,5 mm² · percurso no teto</div></div><span>A medir</span></div><div class="row"><div class="grow"><strong>C13 · Fitas LED</strong><div class="small">1,5 mm² · alimentação das fontes</div></div><span>A medir</span></div></div><h2>Materiais · orçamento preliminar</h2><div class="card"><p>Referência anterior de compra: cabos SIL FlexSil 750 V em rolos fechados; não constitui lista executiva.</p><div class="row"><div class="grow">1,5 mm²</div><strong>3 × 50 m</strong></div><div class="row"><div class="grow">2,5 mm²</div><strong>3 × 25 m</strong></div><div class="row"><div class="grow">4 mm²</div><strong>3 × 100 m</strong></div><div class="row"><div class="grow">6 mm²</div><strong>3 × 10 m</strong></div><div class="row"><div class="grow">10 mm²</div><strong>3 × 10 m</strong></div><p>Referência histórica de compra: 585 m; R$ 3.834,77 na Joli (não recalculada após a alteração da bitola da geladeira). Conferir rolos por cor e por circuito com as metragens calculadas acima e a medição em obra.</p><p>19 módulos de uso geral; pontos dedicados dos eletros; 13 proteções de circuito previstas; DR 30 mA, DPS, barramentos, caixas, espelhos, conectores e eletrodutos reforçados a dimensionar.</p></div><p class="warn">Estudo preliminar. Bitolas, condutores, proteções, tensão fase-fase ou fase-neutro, carga, agrupamento e quedas de tensão devem ser validados por profissional habilitado. Não utilizar para executar a instalação.</p>';
+ const sums={},ducts={};for(const c of cs){sums[c.b]=(sums[c.b]||0)+c.wireM;ducts[c.dn]=(ducts[c.dn]||0)+c.conduitM}
+ const pending=[{id:'C09',name:'Torneira elétrica',b:6,breaker:'32–40 A',dn:25,region:'Parede da pia'},{id:'C10',name:'Iluminação + LED',b:1.5,breaker:'10 A',dn:20,region:'Teto / paredes'}];
+ const all=[...cs,...pending],total=cs.reduce((n,c)=>n+c.conduitM,0);
+ const row=(n,v,detail='')=>'<div class="row"><div class="grow"><strong>'+esc(n)+'</strong>'+(detail?'<div class="small">'+esc(detail)+'</div>':'')+'</div><strong style="white-space:nowrap">'+esc(v)+'</strong></div>';
+ const rows=cs.map(c=>'<div data-electric-row="'+c.id+'" style="display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span style="width:12px;height:12px;border-radius:3px;background:'+c.c+'"></span><span><strong>'+esc(c.id+' · '+c.name)+'</strong><br><small>'+esc(c.region+' · '+c.ids.join(' + '))+'</small><br><small>'+num(c.b)+' mm² · disj. '+esc(c.breaker)+' · DN '+c.dn+'</small></span><span style="white-space:nowrap;text-align:right"><strong>'+fmt(c.wireM)+' m</strong><br><small>'+fmt(c.conduitM)+' m conduíte</small></span></div>').join('');
+ const breakerCounts={};for(const c of all)breakerCounts[c.breaker]=(breakerCounts[c.breaker]||0)+1;
+ const roll=(n,size)=>Math.ceil(n/size);
+ const wireRows=Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>row('SIL '+num(b)+' mm²',fmt(v)+' m','Por condutor: '+fmt(v/3)+' m · estimativa com 15%')).join('');
+ const conduitRows=Object.entries(ducts).sort((a,b)=>Number(a[0])-Number(b[0])).map(([dn,v])=>row('DN '+dn+' mm',fmt(v)+' m','Rolos de referência: '+roll(v,Number(dn)===32?25:50)+' × '+(Number(dn)===32?25:50)+' m (somente circuitos desenhados)')).join('');
+ const rollRows=Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>{const size=Number(b)===10?10:100;return row(num(b)+' mm²',3*roll(v/3,size)+' × '+size+' m','Referência: três condutores; '+fmt(v/3)+' m por condutor')}).join('');
+ return crumb('Minha Casa','#casa')+'<h1>Distribuição elétrica</h1><p>Cozinha · 220 V · 10 circuitos por proximidade, sem coifa. Alimentação exclusiva dos eletros de maior potência. Oito circuitos desenhados e dois a medir.</p><label for="electricalCircuitSelect">Circuito</label><select id="electricalCircuitSelect" style="width:100%;padding:10px;margin:6px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"><option value="all">Todos os circuitos do piso</option>'+cs.map(c=>'<option value="'+c.id+'">'+esc(c.id+' · '+c.name)+'</option>').join('')+'</select>'+svg+'<p class="small">QD na parede ao final da escada (posição e altura de 1,50 m estimadas). Cada cor identifica um circuito e seu percurso de conduíte individual proposto, não a cor dos cabos. Cruzamentos não são emendas. Confirmar interferências e não cortar pilares ou vigas.</p><h2>Circuitos pelo piso</h2><div class="card">'+rows+'</div><h2>Pendências fora do desenho</h2><div class="list">'+pending.map(c=>row(c.id+' · '+c.name,'A medir',num(c.b)+' mm² · disj. '+c.breaker+' · DN '+c.dn+' sugerido')).join('')+'</div><h2>Cabos SIL FlexSil 750 V</h2><div class="card">'+wireRows+row('Subtotal dos 8 circuitos',fmt(cs.reduce((n,c)=>n+c.wireM,0))+' m')+'<p class="small">Estimativa conservadora: três condutores por circuito, subida e descida até os pontos e 15% de reserva. Não inclui torneira, iluminação ou LED.</p><h3>Rolos fechados · referência parcial</h3>'+rollRows+'<p class="small">Acrescentar cabos de 6 e 1,5 mm² após medir os dois circuitos pendentes. Confirmar cores e aproveitamento da instalação existente com o eletricista. Preços anteriores não se aplicam à nova lista.</p></div><h2>Disjuntores · 10 circuitos</h2><div class="card">'+all.map(c=>row(c.id+' · '+c.name,c.breaker,num(c.b)+' mm² · '+c.region)).join('')+'<h3>Quantidades por corrente</h3>'+Object.entries(breakerCounts).map(([a,n])=>row(a,n+' un.')).join('')+row('Total de disjuntores dos circuitos','10 un.','Bipolares se alimentação 220 V fase-fase; confirmar esquema')+row('Disjuntor geral','A dimensionar')+row('DR 30 mA','A dimensionar')+row('DPS','A dimensionar')+row('Quadro DIN','48 módulos sugeridos')+'<p class="small">Correntes indicativas, não especificações de compra. Confirmar manual, corrente nominal, capacidade de interrupção e coordenação das proteções. Em particular, cooktop e torneira dependem da potência real.</p></div><h2>Conduítes · eletrodutos reforçados</h2><div class="card">'+conduitRows+row('Subtotal estimado do piso',fmt(total)+' m','Inclui subidas, descidas e 15% de reserva')+'<p>Adotar eletroduto corrugado reforçado para piso, com um percurso por circuito como premissa deste estudo. Para torneira, DN 25 preliminar; para iluminação, DN 20 preliminar. Os dois ainda não entram no total.</p><p class="small">Diâmetros externos comerciais, não mínimos normativos. Confirmar diâmetro interno, ocupação, curvas, caixas de passagem e agrupamento térmico. Referência: <a href="https://www.tigre.com.br/produto/eletroduto-corrugado-reforcado-tigreflex" target="_blank" rel="noopener">Tigreflex reforçado</a> e <a href="https://www.sil.com.br/pt/produtos/cabos-flex%C3%ADveis/cabo-flexsil-750-v.aspx" target="_blank" rel="noopener">SIL FlexSil</a>.</p></div><h2>Outros materiais</h2><div class="card">'+row('Tomadas de uso geral','19 módulos')+row('Tomadas dedicadas','Conforme equipamentos')+row('Caixas, espelhos e conectores','A definir')+row('Caixas de passagem e curvas','A definir')+row('Barramentos e identificadores','Conforme quadro')+'</div><p class="warn">Estudo preliminar, não projeto executivo. Geladeira + café e bancada + filtro só devem compartilhar circuito se as cargas simultâneas e os manuais permitirem. Equipamentos destinados a corrente superior a 10 A exigem circuito independente. Confirmar bitolas, proteções, esquema da rede, agrupamento, ocupação e quedas de tensão com profissional habilitado.</p>';
 }
 sh.addEventListener('change',e=>{
  if(e.target.id!=='electricalCircuitSelect')return;
