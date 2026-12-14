@@ -163,7 +163,7 @@ async function shareGranites(){
  const t=graniteText();if(typeof navigator.share==='function'){try{await navigator.share({title:'Medidas dos granitos',text:t});return}catch(e){if(e?.name==='AbortError')return}}
  try{await copy(t);notify('Medidas copiadas!')}catch(e){window.prompt('Copie as medidas:',t)}
 }
-function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Tour cinematográfico (Beta)','Passeio automático e gravação de vídeo',tourRoute,'cube')+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
+function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
 function mapPage(){return crumb('Casa','#casa')+'<h1>Mapa da casa</h1>'+map()}
 function island(){const w=p.IH*65,h=p.IW*65;return '<svg class="diagram" viewBox="0 0 '+(w+75)+' '+(h+75)+'" aria-label="Contorno geral do tampo"><rect x="25" y="30" width="'+w+'" height="'+h+'" rx="3" fill="#303638"/><path d="M25 19H'+(25+w)+'" stroke="currentColor"/><text x="'+(25+w/2)+'" y="14" text-anchor="middle" fill="currentColor" font-size="12">'+m(p.IH)+'</text><text x="'+(25+w+5)+'" y="'+(30+h/2)+'" fill="currentColor" font-size="10">'+m(p.IW)+'</text><text x="'+(25+w/2)+'" y="'+(30+h/2)+'" fill="white" text-anchor="middle" font-size="13">Tampo</text><text x="'+(25+w/2)+'" y="'+(50+h)+'" text-anchor="middle" fill="currentColor" font-size="10">Contorno geral · não indica apoios</text></svg>'}
 function pointRows(pts){return Object.entries(pointNames).map(([k,n])=>{const a=pts.filter(x=>x.layer===k);return a.length?'<h2>'+n+' · '+a.length+'</h2><div class="list">'+a.map(x=>pointLink(x,netRoom(x))).join('')+'</div>':''}).join('')||'<div class="empty">Nenhum ponto encontrado.</div>'}
@@ -314,7 +314,6 @@ async function showPlayer(room,work){
  updatingViewer=false;lastViewer=currentModelRoute();finishPlayerTransition();
 }
 function normalizeRoute(a){
- if(a[0]==='tour')return tourRoute;
  if(a[0]==='lab')return labUnlocked&&a[1]==='touch'?labRoute:mainHouseRoute;
  const validPoint=a[0]==='casa'&&a[2]?.startsWith('point-')&&utilityModel().some(x=>x.id===a[2].slice(6));
  if(a[0]==='player')return route('player',names[a[1]]?a[1]:'all',a[2]==='work'?'work':'normal');
@@ -334,7 +333,6 @@ function viewerError(e){
  wrap.innerHTML='<h1>Não foi possível abrir a vista</h1><p>O projeto foi preservado. Tente abrir outra vista.</p><div class="actions">'+btn('Planta 2D',route('viewer','all','2d','none','base'))+btn('3D externo',route('viewer','all','3d','none','base'))+btn('Ajustes','#settings')+'</div>';
 }
 async function renderRoute(){
- if(location.hash!==tourRoute&&tourActive)tourExit();
  if(location.hash!==labRoute&&(labActive||labUnlocked))labExit();
  rememberFolds();toolsMenu.hidden=true;
  const target=normalizeRoute(parse());if(location.hash!==target)history.replaceState(null,'',target);const a=parse();
@@ -342,7 +340,6 @@ async function renderRoute(){
  if(execState)stopExecution();
  if(a[0]==='viewer'){showViewer(a[1],a[2],a[3],a[4]).catch(viewerError);return}
  if(a[0]==='lab'){showLabTouch().catch(e=>{labExit();viewerError(e)});return}
- if(a[0]==='tour'){showTour().catch(e=>{tourExit();viewerError(e)});return}
  if(a[0]==='player'){showPlayer(a[1],a[2]==='work').catch(viewerError);return}
  const serial=++generation;
  if(playerActive||!playerLoading.hidden)beginPlayerTransition('Voltando ao menu…');
@@ -565,114 +562,5 @@ async function showLabTouch(){
  if(location.hash!==labRoute||!playerActive||cameraMode!=='walk')return;
  labBuild();labOriginalFilters=[walkWorkElectric,walkWorkWater,walkWorkSizes,walkWorkDims,walkGraniteMeasures];labActive=true;document.body.classList.add('casa-lab-touch');labPanel.hidden=false;labSyncWork();labSay('Toque no chão · arraste para olhar');
 }
-
-/* Cinematic tour: isolated route, original house renderer and geometry, no AI substitution. */
-const tourRoute='#tour';
-const tourShots=[
- ['living','Sala de estar e jantar',8],['kitchen','Cozinha integrada e península',9],
- ['lavabo','Lavabo',6],['laundry','Lavanderia',6],['rearSide','Espaço de leitura e acesso lateral',7],
- ['exterior','Área externa',6],['stairs','Escada interna',11],['upper','Primeiro andar',8]
-];
-const tourDuration=tourShots.reduce((n,s)=>n+s[2],0);
-let tourPanel=null,tourActive=false,tourFrame=0,tourSerial=0,tourRunning=false,tourRecorder=null,tourStream=null,tourURL=null,tourPreviousEye=null,tourShot=0,tourShotStart=0,tourLast=0,tourDir=null,tourStairPath=null,tourChunks=[],tourMime='',tourFileName='';
-function tourStatus(s){if(tourPanel)tourPanel.querySelector('[data-tour-status]').textContent=s}
-function tourButtons(){if(!tourPanel)return;const busy=tourRunning||!!tourRecorder;tourPanel.querySelector('[data-tour-preview]').disabled=busy;tourPanel.querySelector('[data-tour-record]').disabled=busy;tourPanel.querySelector('[data-tour-stop]').disabled=!busy;tourPanel.querySelector('[data-tour-file]').hidden=!tourURL}
-function tourReleaseStream(){if(tourStream){for(const track of tourStream.getTracks())track.stop();tourStream=null}}
-function tourStop(message='Tour interrompido.'){
- ++tourSerial;tourRunning=false;if(tourFrame)cancelAnimationFrame(tourFrame);tourFrame=0;
- if(tourRecorder&&tourRecorder.state!=='inactive'){try{tourRecorder.stop()}catch(e){tourRecorder=null;tourReleaseStream()}}
- else if(!tourRecorder)tourReleaseStream();
- if(tourPanel)tourStatus(message);tourButtons();
-}
-function tourExit(){
- if(!tourActive)return;tourStop('Tour encerrado.');tourActive=false;
- document.body.classList.remove('casa-tour');if(tourPanel)tourPanel.hidden=true;
- if(tourPreviousEye!==null){walkEye=tourPreviousEye;tourPreviousEye=null;walkCollisionWorld=null}
-}
-function tourBuild(){
- if(tourPanel)return;
- const style=document.createElement('style');style.textContent=
- 'body.casa-tour #walkOverlay{display:none!important}body.casa-tour #three{pointer-events:none}#casaTour[hidden],#casaTour [hidden]{display:none!important}#casaTour{position:absolute;inset:0;z-index:510;pointer-events:none;color:#fff;font:600 14px system-ui}#casaTour .tourTop,#casaTour .tourBottom{position:absolute;left:12px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#casaTour .tourTop{top:max(12px,env(safe-area-inset-top));justify-content:space-between}#casaTour .tourBottom{bottom:max(12px,env(safe-area-inset-bottom));justify-content:center;background:#14222ce8;padding:12px;border-radius:12px;max-width:620px;margin:auto}#casaTour button,#casaTour a{pointer-events:auto;background:#fff;color:#172735;border:1px solid #aab6c4;border-radius:9px;padding:9px 12px;min-height:42px;font:650 13px system-ui;text-decoration:none}#casaTour button:disabled{opacity:.45}#casaTour .tourTitle{background:#14222ce8;padding:9px 12px;border-radius:9px}#casaTour [data-tour-status]{width:100%;text-align:center;font-size:12px;line-height:1.4}#casaTour progress{width:100%;height:6px;accent-color:#9bd5e6}';
- document.head.append(style);tourPanel=document.createElement('div');tourPanel.id='casaTour';tourPanel.hidden=true;
- tourPanel.innerHTML='<div class="tourTop"><span class="tourTitle">Tour cinematográfico · Beta</span><button type="button" data-tour-exit>Voltar</button></div><div class="tourBottom"><span data-tour-status role="status">Pronto para iniciar</span><progress data-tour-progress max="'+tourDuration+'" value="0" aria-label="Progresso do tour"></progress><button type="button" data-tour-preview>Assistir</button><button type="button" data-tour-record>Gravar vídeo</button><button type="button" data-tour-stop disabled>Parar</button><a data-tour-file hidden>Baixar vídeo</a></div>';
- viewport.append(tourPanel);
- tourPanel.querySelector('[data-tour-preview]').onclick=()=>tourStart(false);
- tourPanel.querySelector('[data-tour-record]').onclick=()=>tourStart(true);
- tourPanel.querySelector('[data-tour-stop]').onclick=()=>tourStop('Tour interrompido.');
- tourPanel.querySelector('[data-tour-exit]').onclick=()=>{if(tourRecorder){tourStop('Gravação encerrada. Baixe o vídeo antes de voltar.');return}go('#casa')};
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&tourRunning)tourStop('Tour interrompido porque o aplicativo ficou em segundo plano.')});
-}
-function tourPrepare(i){
- const [room,title]=tourShots[i];tourShot=i;tourStairPath=null;resetWalkSticks();walkKeys.clear();
- if(room==='stairs'){
-  // Centerline of the exact modeled treads, descending geometry reversed to ascend.
-  const pts=stairParts(false).slice().reverse().map(t=>{const cx=t.poly.reduce((s,v)=>s+v[0],0)/t.poly.length,cz=t.poly.reduce((s,v)=>s+v[1],0)/t.poly.length;const [x,z]=stWorld(cx,cz);return new THREE.Vector3(x,t.h-stair.raise+walkEye,z)});
-  const [x,z]=stWorld(-.20,stair.width/2);pts.push(new THREE.Vector3(x,stair.upper-stair.raise+walkEye,z));tourStairPath=pts;camera.position.copy(pts[0]);walkFloorY=pts[0].y-walkEye;controls.target.copy(pts[1]);camera.lookAt(controls.target);
- }else if(room==='upper'){upperSpawn()}
- else{
-  walkSpawn(room);const b=roomBoundsFor(room);
-  if(camera.position.x<b.x||camera.position.x>b.x+b.w||camera.position.z<b.z||camera.position.z>b.z+b.d||walkFloorY>.13)return false;
- }
- tourDir=new THREE.Vector3();camera.getWorldDirection(tourDir);nav3dDirty=true;
- tourStatus((i+1)+'/'+tourShots.length+' · '+title);return true;
-}
-function tourPose(u,dt){
- if(tourStairPath){
-  const path=tourStairPath,k=Math.min(path.length-1,u*(path.length-1)),i=Math.min(path.length-2,Math.floor(k)),f=k-i;
-  camera.position.lerpVectors(path[i],path[i+1],f);walkFloorY=camera.position.y-walkEye;
-  const dir=path[Math.min(i+2,path.length-1)].clone().sub(path[i]);dir.y*=.40;if(dir.lengthSq()>.00001){dir.normalize();controls.target.copy(camera.position).add(dir);camera.lookAt(controls.target)}
- }else{
-  const yaw=(u-.5)*.58,dir=tourDir.clone().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
-  const advance=tourDir.clone();advance.y=0;if(advance.lengthSq()>.00001){advance.normalize();walkMove(advance.x*dt*.10,advance.z*dt*.10)}
-  controls.target.copy(camera.position).add(dir);camera.lookAt(controls.target);
- }
- nav3dDirty=true;
-}
-function tourTick(now){
- tourFrame=0;if(!tourRunning||!tourActive||location.hash!==tourRoute||cameraMode!=='walk'){tourStop('Tour encerrado.');return}
- try{
-  const dt=Math.min(.05,Math.max(0,(now-tourLast)/1000));tourLast=now;let elapsed=(now-tourShotStart)/1000;
-  if(elapsed>=tourShots[tourShot][2]){
-   let next=tourShot+1;while(next<tourShots.length&&!tourPrepare(next))next++;
-   if(next>=tourShots.length){tourPanel.querySelector('[data-tour-progress]').value=tourDuration;tourStop('Tour concluído.');return}
-   tourShotStart=now;elapsed=0;
-  }
-  const duration=tourShots[tourShot][2];tourPose(Math.min(1,elapsed/duration),dt);
-  tourPanel.querySelector('[data-tour-progress]').value=tourShots.slice(0,tourShot).reduce((n,s)=>n+s[2],0)+elapsed;
-  tourFrame=requestAnimationFrame(tourTick);
- }catch(e){console.error(e);tourStop('Não foi possível continuar o tour.')}
-}
-function tourBeginCapture(){
- const canvas=renderer.domElement;if(typeof canvas.captureStream!=='function'||typeof MediaRecorder==='undefined')throw Error('Este navegador não suporta gravação do 3D.');
- const mime=['video/mp4;codecs=avc1.42001E','video/mp4','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
- if(!mime)throw Error('Nenhum formato de vídeo compatível neste navegador.');
- if(tourURL){URL.revokeObjectURL(tourURL);tourURL=null}
- tourStream=canvas.captureStream(30);tourChunks=[];tourRecorder=new MediaRecorder(tourStream,{mimeType:mime,videoBitsPerSecond:6000000});const rec=tourRecorder;tourMime=rec.mimeType||mime;
- rec.ondataavailable=e=>{if(e.data?.size)tourChunks.push(e.data)};
- rec.onerror=e=>{console.error(e);tourStop('Falha durante a gravação.')};
- rec.onstop=()=>{const blob=new Blob(tourChunks,{type:tourMime});tourChunks=[];tourRecorder=null;tourReleaseStream();if(blob.size){tourURL=URL.createObjectURL(blob);tourFileName='minha-casa-tour.'+(tourMime.includes('mp4')?'mp4':'webm');const link=tourPanel.querySelector('[data-tour-file]');link.href=tourURL;link.download=tourFileName;link.textContent='Baixar '+(tourMime.includes('mp4')?'MP4':'WebM');tourStatus('Vídeo disponível para baixar.')}else tourStatus('Nenhum vídeo foi gravado.');tourButtons()};
- rec.start(1000);
-}
-async function tourStart(record){
- if(!tourActive||tourRunning||tourRecorder||!renderer||cameraMode!=='walk')return;
- const token=++tourSerial;tourRunning=true;tourButtons();
- try{
-  let i=0;while(i<tourShots.length&&!tourPrepare(i))i++;if(i>=tourShots.length)throw Error('Nenhum ambiente livre.');
-  tourPanel.querySelector('[data-tour-progress]').value=0;
-  // Render before capturing, so neither player UI nor loading screen enters the file.
-  size3();walkUpdateCeiling();cutWalls();casaUpdateNightBounce();casaLightBudget();renderer.render(scene,camera);
-  if(record)tourBeginCapture();
-  if(token!==tourSerial||!tourActive)return;
-  tourShotStart=tourLast=performance.now();tourFrame=requestAnimationFrame(tourTick);
- }catch(e){console.error(e);tourStop(e.message||'Não foi possível iniciar o tour.')}
-}
-async function showTour(){
- await showPlayer('all',false);
- if(location.hash!==tourRoute||!playerActive||cameraMode!=='walk')return;
- tourBuild();tourActive=true;tourPreviousEye=walkEye;walkEye=1.78-WALK_EYE_OFFSET;walkCollisionWorld=null;walkSpawn('living');
- document.body.classList.add('casa-tour');tourPanel.hidden=false;tourPanel.querySelector('[data-tour-progress]').value=0;
- tourStatus('Tour de cerca de 1 minuto · câmera a 1,78 m · cortes entre ambientes.');tourButtons();
-}
-
 history.replaceState(null,'',mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
 })();
