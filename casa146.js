@@ -190,9 +190,10 @@ function electricalPage(lightingOnly=false){
  const rows=cs.map(c=>'<div data-electric-row="'+c.id+'" style="display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span style="width:12px;height:12px;border-radius:3px;background:'+c.c+'"></span><span><strong>'+esc(c.id+' · '+c.name)+'</strong><br><small>'+esc(c.region+' · '+c.ids.join(' + '))+'</small><br><small>'+num(c.b)+' mm² · disj. '+esc(c.breaker)+' · DN '+c.dn+'</small></span><span style="white-space:nowrap;text-align:right"><strong>'+fmt(c.wireM)+' m</strong><br><small>'+fmt(c.conduitM)+' m conduíte</small></span></div>').join('');
  const breakerCounts={};for(const c of all)breakerCounts[c.breaker]=(breakerCounts[c.breaker]||0)+1;
  const roll=(n,size)=>Math.ceil(n/size);
+ const wirePurchase=(b,v)=>{const bitola=Number(b),m=v/3;const size=bitola===6?15:bitola===10?10:bitola===1.5?50:100;return bitola===6&&m>size?'3 trechos contínuos sob medida':3*roll(m,size)+' × '+size+' m'};
  const wireRows=Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>row('SIL '+num(b)+' mm²',fmt(v)+' m','Por condutor: '+fmt(v/3)+' m · estimativa com 15%')).join('');
  const conduitRows=Object.entries(ducts).sort((a,b)=>Number(a[0])-Number(b[0])).map(([dn,v])=>row('DN '+dn+' mm',fmt(v)+' m','Rolos de referência: '+roll(v,Number(dn)===32?25:50)+' × '+(Number(dn)===32?25:50)+' m (somente circuitos desenhados)')).join('');
- const rollRows=Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>{const size=Number(b)===10||Number(b)===6?10:Number(b)===1.5?50:100;return row(num(b)+' mm²',3*roll(v/3,size)+' × '+size+' m','Referência: três condutores; '+fmt(v/3)+' m por condutor')}).join('');
+ const rollRows=Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>row(num(b)+' mm²',wirePurchase(b,v),'Referência: três condutores; '+fmt(v/3)+' m por condutor')).join('');
  const plannedIds=new Set(cs.flatMap(c=>c.ids));
  const electricalPoints=utilityModel().filter(o=>o.room==='kitchen'&&o.layer===(lightingOnly?'lighting':'electric'));
  const pointRows=electricalPoints.map(o=>{const anchor=workPointAnchor(o),ref=anchor&&anchor.axis!=='y'?workPointReference(anchor):null,assigned=cs.filter(c=>c.ids.includes(o.id));return row(o.name,Math.round(o.h*100)+' cm'+(o.id==='E24'?'*':''),[o.id,assigned.length?assigned.map(c=>c.id).join(' + '):'fora dos 10 circuitos / a validar',anchor?.surface,ref?Math.round(ref.dist*100)+' cm do '+ref.label:''].filter(Boolean).join(' · '))}).join('');
@@ -200,7 +201,7 @@ function electricalPage(lightingOnly=false){
  const warnings=unassigned.length?'<p class="warn">Pontos existentes fora do cálculo: '+esc(unassigned.map(o=>o.name).join('; '))+'. Não presumir alimentação incluída.</p>':'';
  const details=(name,body)=>'<details class="card" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700;padding:4px 0">'+esc(name)+'</summary><div style="margin-top:12px">'+body+'</div></details>';
  const wireTotal=cs.reduce((n,c)=>n+c.wireM,0);
- const materials=Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>{const size=Number(b)===10||Number(b)===6?10:Number(b)===1.5?50:100;return row('Fio SIL '+num(b)+' mm²',3*roll(v/3,size)+' × '+size+' m',fmt(v)+' m estimados no percurso')}).join('')+
+ const materials=Object.entries(sums).sort((a,b)=>Number(a[0])-Number(b[0])).map(([b,v])=>row('Fio SIL '+num(b)+' mm²',wirePurchase(b,v),fmt(v)+' m estimados · '+fmt(v/3)+' m por condutor')).join('')+
  Object.entries(ducts).sort((a,b)=>Number(a[0])-Number(b[0])).map(([dn,v])=>{const size=Number(dn)===32?25:50;return row('Conduíte DN '+dn+' mm',roll(v,size)+' × '+size+' m',fmt(v)+' m estimados no percurso')}).join('')+
  Object.entries(breakerCounts).map(([a,n])=>row('Disjuntor '+a,n+' un.')).join('')+
  (lightingOnly?row('Luminárias, interruptores e fontes','A definir'):row('Tomadas de uso geral','19 módulos'))+
