@@ -150,9 +150,9 @@ function graniteSchedule(){
  ['Península — saia lado dos armários',dim(p.IH,GRANITE_APRON-PEN_ISLAND_STONE),cm(GRANITE_TRIM)+' cm','Altura aparente final 5 cm com o tampo de 2 cm. Sem saia do lado das banquetas.'],
  ['Península — tampo do cooktop',dim(p.IH,low),cm(PEN_ISLAND_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm. Recorte somente pelo gabarito do cooktop adquirido.'],
  ['Península — tampo das banquetas',dim(p.IH,p.IW-low),cm(PEN_ISLAND_STONE)+' cm','Altura '+cm(PEN_HIGH)+' cm; balanço '+cm(PEN_BALANCE)+' cm. Validar suporte com a marmoraria.'],
- ['Península — divisória vertical entre tampos',dim(p.IH,PEN_HIGH-PEN_ISLAND_STONE-PEN_LOW),cm(PEN_DIVIDER_STONE)+' cm','Comprimento × altura.'],
+ ['Península — divisória vertical entre tampos',dim(p.IH-PEN_EDGE,PEN_HIGH-PEN_ISLAND_STONE-PEN_LOW),cm(PEN_DIVIDER_STONE)+' cm','Comprimento × altura.'],
  ['Península — ponta inferior',dim(low,PEN_LOW-PEN_ISLAND_STONE),cm(PEN_ISLAND_STONE)+' cm','Largura × altura.'],
- ['Península — ponta superior',dim(PEN_WALL+PEN_DIVIDER_STONE,PEN_HIGH-PEN_ISLAND_STONE),cm(PEN_ISLAND_STONE)+' cm','Largura × altura.'],
+ ['Península — ponta superior',dim(PEN_WALL+PEN_DIVIDER_STONE+PEN_PORCELAIN,PEN_HIGH-PEN_ISLAND_STONE),cm(PEN_ISLAND_STONE)+' cm','Largura × altura.'],
  ['Lavanderia — bancada do tanque',dim(tank.w,tank.d),'3 cm','Altura 90 cm. Tanque de embutir; confirmar gabarito.']
  ];
 }
