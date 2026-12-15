@@ -145,9 +145,9 @@ function graniteSchedule(){
  ['Cozinha — retorno da torre quente',dim(towerReturnWidth(),.65),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
  ['Cozinha — bancada do café',dim(CAFE_W,.60),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
  ['Cozinha — saia da bancada da pia',dim(p.K-p.T,GRANITE_APRON-PEN_STONE),cm(GRANITE_TRIM)+' cm','Altura aparente final 5 cm, incluindo tampo. Retorno da torre também com saia.'],
- ['Cozinha — guarnição da área molhada',dim(SINK_WET_LENGTH,SINK_RIM_WIDTH),cm(SINK_RIM_RISE)+' cm','Faixa superior frontal de 7 cm e duas laterais de 7 cm; área molhada de 165 cm. Altura/rebaixo a confirmar na medição.'],
+ ['Cozinha — guarnição integrada à pia',dim(SINK_WET_LENGTH,SINK_RIM_WIDTH),cm(PEN_STONE)+' cm','Faixa de 7 cm integrada ao tampo no mesmo nível, sem ressalto nem chapa adicional; não somar à área de pedra.'],
  ['Península — saia lado dos armários',dim(p.IH-PEN_RETURN_DEPTH,GRANITE_APRON-PEN_ISLAND_STONE),cm(GRANITE_TRIM)+' cm','Altura aparente final 5 cm com o tampo de 2 cm. Sem saia do lado das banquetas.'],
- ['Cozinha — frontão da área molhada',dim(SINK_WET_LENGTH,SINK_FRONTON),cm(GRANITE_TRIM)+' cm','22 cm de altura; demais trechos junto à parede com 20 cm.'],
+ ['Cozinha — frontão da área molhada',dim(p.K-p.T,SINK_FRONTON),cm(GRANITE_TRIM)+' cm','Frontão contínuo de 22 cm na parede da pia, sem degraus; retornos com 20 cm.'],
  ['Cozinha — frontão retorno café',dim(FRIDGE_NICHE_X-wall,RETURN_FRONTON),cm(GRANITE_TRIM)+' cm','Retorno junto à parede da geladeira.'],
  ['Cozinha — frontão retorno torre',dim(towerX()-wall,RETURN_FRONTON),cm(GRANITE_TRIM)+' cm','Retorno junto à torre quente.'],
  ['Península — retorno em L',dim(Math.max(0,p.IX-p.IW/2-FRIDGE_NICHE_END),PEN_RETURN_DEPTH),cm(PEN_ISLAND_STONE)+' cm','Tampo integrado ao lado de preparo, junto à geladeira.'],
@@ -157,7 +157,7 @@ function graniteSchedule(){
  ['Península — divisória vertical entre tampos',dim(p.IH-PEN_EDGE,PEN_HIGH-PEN_ISLAND_STONE-PEN_LOW),cm(PEN_DIVIDER_STONE)+' cm','Comprimento × altura.'],
  ['Península — ponta inferior',dim(low,PEN_LOW-PEN_ISLAND_STONE),cm(PEN_ISLAND_STONE)+' cm','Largura × altura.'],
  ['Península — ponta superior',dim(PEN_WALL+PEN_DIVIDER_STONE+PEN_PORCELAIN,PEN_HIGH-PEN_ISLAND_STONE),cm(PEN_ISLAND_STONE)+' cm','Largura × altura.'],
- ['Lavanderia — bancada do tanque',dim(tank.w,tank.d),'3 cm','Altura 90 cm. Tanque de embutir; confirmar gabarito.']
+ ['Lavanderia — bancada do tanque',dim(tank.w,tank.d),cm(PEN_STONE)+' cm','Altura 90 cm. Tanque de embutir; confirmar gabarito.']
  ];
 }
 function graniteText(){
