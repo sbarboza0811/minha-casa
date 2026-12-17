@@ -4063,12 +4063,12 @@ async function openSinkOriginal3D(){
   if(cameraMode==='walk')setCameraMode('orbit');
   sinkReveal3D=true;
   selectUnifiedRoom('kitchen');
-  for(const id of ['structure','furn','appliances','finishes','electric','water'])el(id).checked=true;
+  for(const id of ['structure','furn','appliances','finishes','electric','water','dims'])el(id).checked=true;
   uiAF=uiES=true;uiRoutes=false;utilityNames=false;utilityFocus='all';uiSelected='';
   await selectUnifiedView('3d');setCameraMode('orbit');sceneKey='';await draw3();
   if(!controls||!camera){sinkReveal3D=false;return}
   const t=new THREE.Vector3(p.T/2+.23,.49,2.06);controls.target.copy(t);
-  const distance=Math.min(2.02,Math.max(1.23,1.09/Math.max(.55,camera.aspect)));
+  const distance=Math.min(2.02,Math.max(1.23,1.09/Math.max(.55,camera.aspect)));camera.fov=Math.min(80,Math.max(40,2*Math.atan(1.12/(2*distance*Math.max(.25,camera.aspect)))*180/Math.PI));camera.updateProjectionMatrix();
   camera.position.copy(t).add(new THREE.Vector3(distance,.10,.10));camera.lookAt(t);controls.update();nav3dDirty=true;
   b.setAttribute('aria-pressed','true');syncUnifiedControls();
  }finally{b.disabled=false;sinkViewBusy=false}
