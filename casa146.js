@@ -172,7 +172,85 @@ async function shareGranites(){
 }
 
 /* Electrical distribution study, independent of the existing 2D/3D viewer. */
+
+/* v333 — projeto de iluminação com compra por cor e vistas por ambiente. */
+function lightingProjectPage(){
+ const m=lightingProjectModel(),fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1});
+ const cards=m.materials.map(v=>'<div class="row"><span style="width:15px;height:15px;flex:none;border-radius:4px;border:1px solid #a8b2bd;background:'+v.color+'"></span><div class="grow"><strong>1,5 mm² · '+esc(v.name)+'</strong><div class="small">'+esc(v.use)+' · '+fmt(m.totals[v.key])+' m estimados</div></div><strong>'+v.buy+' m</strong></div>').join('');
+ const select='<label for="lightingRoomSelect">Ambiente</label><select id="lightingRoomSelect" style="width:100%;padding:10px;margin:5px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"><option value="all">Todos os ambientes</option>'+m.rooms.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('')+'</select>';
+ const summary='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0">'+[[m.dest.length,'Pontos de luz'],[m.commandCount,'Comandos'],[m.purchaseTotal+' m','Cabos p/ compra']].map(([n,t])=>'<div class="card" style="margin:0;padding:10px;text-align:center"><strong style="font-size:20px;display:block">'+esc(String(n))+'</strong><span class="small">'+esc(t)+'</span></div>').join('')+'</div>';
+ return crumb('Minha Casa','#casa')+'<h1>Projeto de iluminação</h1><p class="small">Cozinha, lavabo e lavanderia · C10 · 220 V fase-fase · cabo SIL FlexSil 750 V de 1,5 mm² · disjuntor bipolar 10 A (a validar)</p>'+
+ summary+'<h2>Lista de compra por cor</h2><div class="card">'+cards+'<div class="row"><strong class="grow">Total para orçamento (sem PE)</strong><strong>'+m.purchaseTotal+' m</strong></div><button type="button" class="btn" data-light-copy="true" style="width:100%">Copiar lista de fios</button><p class="small">Inclui 15% de reserva. O terra (PE) deve estar disponível nos pontos; orçamento e metragem do PE separados, não incluídos neste total. Cabos das fitas LED após as fontes também não incluídos.</p></div>'+
+ '<h2>Plantas e comandos</h2>'+select+'<div id="lightingRoomContent">'+lightingRoomContent(m,'all')+'</div>'+
+ '<details class="card" style="margin:10px 0"><summary style="font-weight:700">Informações técnicas e materiais complementares</summary><div style="margin-top:10px"><div class="row"><div class="grow"><strong>Interruptor inteligente triplo</strong><div class="small">Cozinha · 3 comandos</div></div><strong>1</strong></div><div class="row"><div class="grow"><strong>Interruptor inteligente duplo</strong><div class="small">Lavabo e lavanderia · 2 comandos cada</div></div><strong>2</strong></div><div class="row"><div class="grow"><strong>Eletroduto para iluminação</strong><div class="small">Trajetos estimados, diâmetro e ocupação a conferir</div></div><strong>'+fmt(m.conduitM)+' m</strong></div><div class="row"><div class="grow"><strong>Condutor de proteção (PE)</strong><div class="small">Disponível em todo o circuito, isolado em luminárias classe II; verificar existência e dimensionamento</div></div><strong>'+fmt(m.protectionM)+' m*</strong></div><p class="small">* Estimativa separada do pedido de compra. A fase preta e o neutro azul-claro seguem até cada caixa de interruptor. A fase vermelha segue às cargas; um retorno branco por comando. As fitas LED precisam de fonte compatível. Não interligar neutro de outro circuito ou tratar a segunda fase como neutro. O azul fica reservado e isolado até definição de módulo compatível; verificar manual, tensão de alimentação e saída 220 V, proteções, capacidade dos condutores e eletrodutos. Se o comando for bipolar, recalcular os dois retornos.</p><p class="warn">Estudo preliminar, não executivo. Três ramais estimados desde a distribuição C10, com subidas e descidas; não presumir passagem através de estruturas. Validar medidas, interferências e queda de tensão em obra. Sala, escadas e demais áreas fora deste cálculo.</p></div></details>';
+}
+function lightingRoomContent(m,id){
+ const fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1});
+ const rooms=id==='all'?m.rooms:m.rooms.filter(r=>r.id===id);
+ let html='';
+ if(id==='all'){
+  const ptext=m.rooms.map(r=>'<div class="row"><div class="grow"><strong>'+esc(r.name)+'</strong><div class="small">'+r.dest.length+' pontos · '+r.groups.length+' comandos · alimentação desde quadro: '+fmt(r.wire.black)+' m por fase de comando/neutro</div></div></div>').join('');
+  html+='<div class="card" style="margin-top:0"><strong>Trajetos de alimentação</strong>'+lightingOverviewPlan(m)+ptext+'<p class="small">Ramais de iluminação pelo teto. Sala aparece apenas como passagem, sem pontos contabilizados.</p></div>';
+ }
+ for(const r of rooms){
+  const groupRows=r.groups.map(g=>'<div class="row"><span style="width:12px;height:12px;background:'+g.color+';border-radius:50%;flex:none"></span><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small">'+g.dest.length+' ponto(s)</div></div><strong>'+fmt(g.returnM)+' m</strong></div>').join('');
+  const wireRows=m.materials.map(v=>'<div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px"><div style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:'+v.color+';border:1px solid #aab3bc;border-radius:2px"></span><span class="small">'+esc(v.name)+'</span></div><strong style="font-size:16px;display:block;margin-top:3px">'+fmt(r.wire[v.key])+' m</strong></div>').join('');
+  const heights=[r.sw,...r.dest].map(o=>'<div class="row"><div class="grow"><strong>'+esc(o.name)+'</strong><div class="small">'+esc(o.id)+'</div></div><strong>'+Math.round(o.h*100)+' cm</strong></div>').join('');
+  html+='<div class="card" style="margin:10px 0"><h2 style="margin:0 0 8px">'+esc(r.name)+'</h2><p class="small" style="margin:0 0 8px">'+r.dest.length+' pontos · interruptor de '+r.groups.length+' teclas · '+Math.round(r.sw.h*100)+' cm do piso</p>'+lightingRoomPlan(r)+'<div class="small" style="margin:9px 0 2px">Comandos independentes · metragem do retorno branco</div>'+groupRows+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0">'+wireRows+'</div><details><summary style="font-weight:600">Pontos e alturas</summary>'+heights+'</details></div>';
+ }
+ return html;
+}
+function lightingOverviewPlan(m){
+ const q=lavaboSpec(),r=rearSpec(),W=330,H=420,scale=24,ox=78,oz=12;
+ const sx=x=>ox+x*scale,sz=z=>oz+z*scale;
+ const room=(x,z,w,h,fill,title)=>'<rect x="'+sx(x)+'" y="'+sz(z)+'" width="'+w*scale+'" height="'+h*scale+'" fill="'+fill+'" stroke="#aab5bf" rx="2"/><text x="'+sx(x+w/2)+'" y="'+(sz(z)+13)+'" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">'+esc(title)+'</text>';
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Trajetos de iluminação desde o quadro até os três ambientes" style="width:100%;max-height:420px;display:block;background:#f8fafc;border:1px solid #dce4eb;border-radius:8px">';
+ svg+=room(0,0,p.W,p.K,'#f3f0e9','Cozinha')+room(p.W-p.S,p.K,p.S,p.L,'#edf0f2','Sala · passagem')+room(q.bx,q.z,p.BW,p.BH,'#e0edea','Lavabo')+room(r.lx,r.z,r.lw,r.ld,'#e0edea','Lavanderia');
+ const colors=['#b46927','#277d75','#355fa3'];
+ m.rooms.forEach((room,i)=>{
+   const path=room.feedPath.map(([x,z])=>sx(x)+','+sz(z)).join(' ');
+   // Slight line offsets keep coincident routes visually distinct without altering calculations.
+   svg+='<polyline points="'+path+'" transform="translate('+((i-1)*2)+',0)" fill="none" stroke="'+colors[i]+'" stroke-width="2.6" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+sx(room.sw.x)+'" cy="'+sz(room.sw.z)+'" r="5" fill="'+colors[i]+'" stroke="white" stroke-width="1"/><text x="'+(sx(room.sw.x)+(i===1?-8:8))+'" y="'+(sz(room.sw.z)-8)+'" fill="#334155" text-anchor="'+(i===1?'end':'start')+'" font-weight="bold" font-size="10">'+esc(room.sw.id)+'</text>';
+ });
+ svg+='<rect x="'+(sx(m.qd.x)-6)+'" y="'+(sz(m.qd.z)-8)+'" width="12" height="16" rx="2" fill="#263746"/><text x="'+(sx(m.qd.x)+13)+'" y="'+(sz(m.qd.z)+3)+'" fill="#263746" font-size="11" font-weight="bold">QD</text></svg>';
+ return svg;
+}
+function lightingRoomPlan(r){
+ const bath=lavaboSpec(),rear=rearSpec();
+ const b=r.id==='kitchen'?{x:0,z:0,w:p.W,h:p.K}:r.id==='lavabo'?{x:bath.bx,z:bath.z,w:p.BW,h:p.BH}:{x:rear.lx,z:rear.z,w:rear.lw,h:rear.ld};
+ const W=340,H=r.id==='kitchen'?258:218,margin=24,scale=Math.min((W-2*margin)/b.w,(H-2*margin)/b.h),ox=(W-scale*b.w)/2-b.x*scale,oz=(H-scale*b.h)/2-b.z*scale;
+ const X=x=>ox+x*scale,Z=z=>oz+z*scale;
+ const rect=(x,z,w,h,fill)=>'<rect x="'+X(x)+'" y="'+Z(z)+'" width="'+w*scale+'" height="'+h*scale+'" fill="'+fill+'" stroke="#b6bcc3" stroke-width="1" rx="2"/>';
+ let out='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Planta de iluminação de '+esc(r.name)+'" style="display:block;width:100%;height:auto;background:#f8fafc;border:1px solid #dce4eb;border-radius:8px">';
+ out+=rect(b.x,b.z,b.w,b.h,'#f4f1eb');
+ if(r.id==='kitchen'){
+  out+=rect(p.T/2,p.T/2,.60,p.K-p.T,'#e0e2e5')+rect(p.IX-p.IW/2,p.IY-p.IH/2,p.IW,p.IH,'#e0e2e5');
+ }
+ if(r.id==='laundry'){for(const v of laundrySpec())out+=rect(v.x,v.z,v.w,v.d,'#e0e2e5')}
+ for(const g of r.groups){
+  for(const path of g.paths){out+='<polyline points="'+path.map(([x,z])=>X(x)+','+Z(z)).join(' ')+'" fill="none" stroke="'+g.color+'" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/>'}
+  for(const point of g.dest){
+   const x=X(point.x),y=Z(point.z),led=point.id.startsWith('LED')||point.id==='LE';
+   out+=(led?'<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" rx="2"':'<circle cx="'+x+'" cy="'+y+'" r="6"')+' fill="'+g.color+'" stroke="white" stroke-width="1.4"><title>'+esc(point.name)+'</title>'+(led?'</rect>':'</circle>');
+  }
+ }
+ out+='<rect x="'+(X(r.sw.x)-7)+'" y="'+(Z(r.sw.z)-6)+'" width="14" height="12" fill="#263746" stroke="white" rx="2"/><text x="'+X(r.sw.x)+'" y="'+(Z(r.sw.z)>H-39?Z(r.sw.z)+17:Z(r.sw.z)-11)+'" font-size="11" fill="#253447" font-weight="bold" text-anchor="middle">'+esc(r.sw.id)+' · '+r.groups.length+' teclas</text>';
+ out+='<text x="'+(W/2)+'" y="13" text-anchor="middle" fill="#475569" font-size="10">'+num(b.w)+' × '+num(b.h)+' m</text></svg>';
+ return out;
+}
+sh.addEventListener('change',e=>{
+ if(e.target.id!=='lightingRoomSelect')return;
+ const host=sh.querySelector('#lightingRoomContent');if(host)host.innerHTML=lightingRoomContent(lightingProjectModel(),e.target.value);
+});
+sh.addEventListener('click',async e=>{
+ if(!e.target.closest('[data-light-copy]'))return;
+ const m=lightingProjectModel();
+ const t='SIL FlexSil 750 V — 1,5 mm² · iluminação 220 V (cozinha, lavabo, lavanderia)\n'+m.materials.map(v=>v.name+' — '+v.buy+' m — '+v.use).join('\n')+'\nTotal: '+m.purchaseTotal+' m (PE e cabos das fitas após fontes separados). Estudo preliminar; eletricista deve conferir as medidas e a compatibilidade dos interruptores inteligentes.';
+ try{await copy(t);notify('Lista de fios copiada!')}catch(err){window.prompt('Copie a lista:',t)}
+});
+
 function electricalPage(lightingOnly=false){
+ if(lightingOnly&&typeof lightingProjectModel==='function')return lightingProjectPage();
  const {cs:fullCircuits,qx,qz,hqd}=kitchenCircuitModel();
  const cs=fullCircuits.filter(c=>lightingOnly?c.ceiling:!c.ceiling);
  const left=p.IX-p.IW/2,top=p.IY-p.IH/2;
@@ -232,7 +310,7 @@ sh.addEventListener('change',e=>{
  if(box){box.hidden=!c;box.innerHTML=c?'<strong style="color:'+c.c+'">'+esc(c.id+' · '+c.name)+'</strong><p>'+num(c.b)+' mm² · disjuntor '+esc(c.breaker)+' · DN '+c.dn+' mm</p>'+c.dest.map(o=>'<div class="small">'+esc(o.name)+' · '+Math.round(o.h*100)+' cm'+(o.id==='E24'?' · ligação direta':'')+'</div>').join(''):'';}
 });
 
-function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Luminárias, LED, interruptores e materiais',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
+function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
 function mapPage(){return crumb('Casa','#casa')+'<h1>Mapa da casa</h1>'+map()}
 function island(){const w=p.IH*65,h=p.IW*65;return '<svg class="diagram" viewBox="0 0 '+(w+75)+' '+(h+75)+'" aria-label="Contorno geral do tampo"><rect x="25" y="30" width="'+w+'" height="'+h+'" rx="3" fill="#303638"/><path d="M25 19H'+(25+w)+'" stroke="currentColor"/><text x="'+(25+w/2)+'" y="14" text-anchor="middle" fill="currentColor" font-size="12">'+m(p.IH)+'</text><text x="'+(25+w+5)+'" y="'+(30+h/2)+'" fill="currentColor" font-size="10">'+m(p.IW)+'</text><text x="'+(25+w/2)+'" y="'+(30+h/2)+'" fill="white" text-anchor="middle" font-size="13">Tampo</text><text x="'+(25+w/2)+'" y="'+(50+h)+'" text-anchor="middle" fill="currentColor" font-size="10">Contorno geral · não indica apoios</text></svg>'}
 function pointRows(pts){return Object.entries(pointNames).map(([k,n])=>{const a=pts.filter(x=>x.layer===k);return a.length?'<h2>'+n+' · '+a.length+'</h2><div class="list">'+a.map(x=>pointLink(x,netRoom(x))).join('')+'</div>':''}).join('')||'<div class="empty">Nenhum ponto encontrado.</div>'}
