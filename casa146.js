@@ -323,6 +323,7 @@ const millViews={
  ['Geladeira · 110 cm','A largura reservada foi mantida. Confira a ventilação do modelo escolhido.'],
  ['Apoio · 54 cm','Gaveta rasa para temperos acima de duas fundas para potes e mantimentos. A largura inclui os arremates laterais.']]],
  island:['Ilha',[1.14,1.98,2.9,.65,1.96],'Utensílios perto do cooktop',[
+ ['Recuos a partir da borda do granito','Portas, gavetas e arremates sobre os blocos a 2 cm, bloco acabado a 4 cm e corpo do armário a 5 cm.'],
  ['Canto · 90 cm','Duas prateleiras para travessas e peças de uso ocasional. O retorno limita a largura da porta.'],
  ['Cocção · 98 cm','Duas gavetas baixas, painel de manutenção e grelha de ventilação. Confira os afastamentos no manual do cooktop.'],
  ['Preparo · 90 cm','Divisórias de talheres na gaveta superior, louças no meio e panelas embaixo.']]],
