@@ -331,20 +331,41 @@ const millViews={
  ['Canto da pia','Acesso por duas faces para alcançar as prateleiras internas.'],
  ['Antes da fabricação','Conferir ventilação e medidas de instalação do forno e do micro-ondas com os manuais.']]]
 };
+let millChoice=0;
+const picker=document.createElement('select');
+picker.setAttribute('aria-label','Cores dos armários');
+picker.style.cssText='position:absolute;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:94%;padding:10px;border-radius:12px;background:#18222eee;color:white;border:1px solid #ffffff66;font:600 14px system-ui;z-index:10000;pointer-events:auto';
+picker.hidden=true;
+millSets.forEach(([n,u,l],i)=>picker.add(new Option(n+' · '+u+' / '+l,i)));
+el('viewport').append(picker);
+for(const ev of ['pointerdown','touchstart','click'])picker.addEventListener(ev,e=>e.stopPropagation());
+picker.onchange=()=>setMillColors(millChoice=Number(picker.value));
+function millTabs(){
+ return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 12px">'+millSets.map(([n,u,l,a,b],i)=>`<button type="button" data-mill="${i}" aria-pressed="${i===millChoice}" style="display:flex;align-items:center;gap:8px;text-align:left;padding:7px 8px;border-radius:12px;border:2px solid ${i===millChoice?'#185fae':'#e2e5e9'};background:${i===millChoice?'#eef6ff':'white'};color:#182738;font:500 13px/1.3 system-ui;min-height:54px"><span style="flex:none;width:28px;height:36px;border-radius:7px;border:1px solid #0002;background:linear-gradient(${a} 48%,#282828 48% 53%,${b} 53%)"></span><span><b>${i?u:n}</b><br>${i?l:'Areia e madeira'}</span></button>`).join('')+'</div>';
+}
+sh.addEventListener('click',e=>{
+ const b=e.target.closest('[data-mill]');if(!b)return;
+ millChoice=Number(b.dataset.mill);setMillColors(millChoice);
+ wrap.innerHTML=millPage(current.r||'sink');
+ wrap.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+});
 function millPage(id){
+ const [upper,lower,niche,tower]=millColors;
  const [title,,heading,rows]=millViews[id],wall=getWalls('kitchen').find(w=>w.id===id);
  const bounds={sink:[.52,3.89,2.78],fridge:[.40,2.80,2.78],island:[0,p.IH,1.2],tower:[wall.width-towerX()-.69,wall.width-.42,2.78]}[id];
  const [left,right,high]=bounds;
  const rect=(x,y,w,h,fill,stroke='none')=>'<rect x="'+x+'" y="'+(high-y-h)+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".006"/>';
  let svg='<svg role="img" aria-label="Vista frontal · '+title+'" viewBox="'+[left,0,right-left,high+.06].join(' ')+'" style="display:block;width:100%;max-height:36vh;border-radius:12px;background:#f6f2e9;margin:14px auto"><defs><linearGradient id="oak"><stop stop-color="#a88f6e"/><stop offset=".45" stop-color="#baa07c"/><stop offset="1" stop-color="#b59a77"/></linearGradient></defs>';
  svg+=rect(left,0,right-left,.10,'#71665a');
- if(id==='tower')svg+=rect(left+.04,.1,.65,2.6,CAB_WOOD)+rect(left+.69,.1,right-left-.69,.76,CAB_WOOD);
- if(id==='fridge')svg+=rect(left,.1,FRIDGE_NICHE_X-left,.76,CAB_WOOD)+rect(FRIDGE_NICHE_X+1.1,.1,.54,.76,CAB_WOOD);
- if(id==='sink')svg+=rect(left,.1,right-left,.76,CAB_WOOD);
+ if(id==='tower')svg+=rect(left+.04,.1,.65,2.6,tower)+rect(left+.69,.1,right-left-.69,.76,lower);
+ if(id==='fridge')svg+=rect(left,.1,FRIDGE_NICHE_X-left,.76,lower)+rect(FRIDGE_NICHE_X+1.1,.1,.54,.76,lower);
+ if(id==='sink')svg+=rect(left,.1,right-left,.76,lower);
  for(const a of wall.objects){
   if(!a.color||a.w<=0||a.h<=0||a.kind==='structure'||/electric|water|socket|point/.test(a.kind))continue;
   const panel=a.kind==='cab'&&a.h>.05;
-  svg+=rect(a.u,a.y,a.w,a.h,a.color===CAB_WOOD?'url(#oak)':a.color,panel?'#8f806f':'none');
+  let paint=a.fixedFront?niche:a.color===CAB_SAND?upper:a.color===CAB_WOOD?(id==='tower'&&a.u<left+.68?tower:lower):a.color;
+  if(paint===DINING_WOOD)paint='url(#oak)';
+  svg+=rect(a.u,a.y,a.w,a.h,paint,panel?'#8f806f':'none');
  }
  if(id==='sink'){
   svg+=rect(p.K-2.085,.9,.045,.32,'#888d8c')+rect(p.K-2.085,1.2,.14,.024,'#888d8c')+rect(p.K-1.97,1.16,.025,.05,'#888d8c');
@@ -354,7 +375,7 @@ function millPage(id){
  }
  if(id==='fridge')for(let i=0;i<3;i++)svg+=rect(.55+.115*i,1.49,.085,.08,'#f6ecdd');
  svg+='</svg>';
- return '<h1>Marcenaria da cozinha</h1><div style="display:flex;gap:5px;flex-wrap:wrap">'+Object.keys(millViews).map(k=>btn(millViews[k][0],'#marcenaria/'+k,'',k===id?'btn primary':'btn')).join('')+'</div>'+svg+'<div style="text-align:center;margin-bottom:14px">'+btn('Explorar em 3D','#armarios/'+id,'cube','btn primary')+'</div><h2>'+heading+'</h2><div class="card">'+rows.map(([name,note])=>'<strong>'+name+'</strong><p>'+note+'</p>').join('')+'</div><p>Amadeirado · Areia · Puxadores pretos</p><p>Medidas de projeto. Confira os vãos acabados e as ferragens antes do corte.</p>';
+ return '<h1>Marcenaria da cozinha</h1><div style="display:flex;gap:5px;flex-wrap:wrap">'+Object.keys(millViews).map(k=>btn(millViews[k][0],'#marcenaria/'+k,'',k===id?'btn primary':'btn')).join('')+'</div>'+svg+'<strong>Prévia de cores</strong><p style="margin:3px 0;font-size:13px">Superiores em cima, inferiores embaixo.</p>'+millTabs()+'<div style="text-align:center;margin-bottom:14px">'+btn('Explorar em 3D','#armarios/'+id,'cube','btn primary')+'</div><h2>'+heading+'</h2><div class="card">'+rows.map(([name,note])=>'<strong>'+name+'</strong><p>'+note+'</p>').join('')+'</div><p>Cores aproximadas. A prévia não altera o projeto salvo.</p><p>Medidas de projeto. Confira os vãos acabados e as ferragens antes do corte.</p>';
 }
 function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Marcenaria da cozinha','Pia, café, ilha e torre quente','#marcenaria/sink','plan')+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
 function mapPage(){return crumb('Casa','#casa')+'<h1>Mapa da casa</h1>'+map()}
@@ -498,7 +519,7 @@ async function showPlayer(room,work,dish=false){
  if(cameraMode!=='walk'||!renderer||!camera)throw Error('O jogador não foi inicializado');
  if(room!=='all'&&names[room]){walkSpawn(room);el('walkViewpoint').value=room}else{el('walkViewpoint').value='living'}
  if(typeof dish==='string'){
-  const [x,z,X,Y,Z]=millViews[dish][1];
+  picker.value=millChoice;picker.hidden=false;const [x,z,X,Y,Z]=millViews[dish][1];
   camera.position.set(x,walkEye,z);controls.target.set(X,Y,Z);camera.lookAt(controls.target);
   walkMessage('Toque nas portas e gavetas para abrir');
  }else if(dish){
@@ -541,6 +562,8 @@ async function renderRoute(){
  if(location.hash!==labRoute&&(labActive||labUnlocked))labExit();
  rememberFolds();toolsMenu.hidden=true;
  const target=normalizeRoute(parse());if(location.hash!==target)history.replaceState(null,'',target);const a=parse();
+ picker.hidden=true;
+ if(!['marcenaria','armarios'].includes(a[0])&&millChoice){millChoice=0;setMillColors(0)}
  if(a[0]==='exec'){startExecution(a[1],a[2]).catch(e=>{stopExecution();viewerError(e)});return}
  if(execState)stopExecution();
  if(a[0]==='viewer'){showViewer(a[1],a[2],a[3],a[4]).catch(viewerError);return}
