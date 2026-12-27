@@ -336,11 +336,11 @@ function millPage(id){
  const bounds={sink:[.52,3.89,2.78],fridge:[.40,2.80,2.78],island:[0,p.IH,1.2],tower:[wall.width-towerX()-.69,wall.width-.42,2.78]}[id];
  const [left,right,high]=bounds;
  const rect=(x,y,w,h,fill,stroke='none')=>'<rect x="'+x+'" y="'+(high-y-h)+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".006"/>';
- let svg='<svg role="img" aria-label="Vista frontal · '+title+'" viewBox="'+[left,0,right-left,high+.06].join(' ')+'" style="display:block;width:100%;max-height:36vh;border-radius:12px;background:#f6f2e9;margin:14px auto"><defs><linearGradient id="oak"><stop stop-color="#b78f68"/><stop offset=".45" stop-color="#d6b18a"/><stop offset="1" stop-color="#c39c75"/></linearGradient></defs>';
+ let svg='<svg role="img" aria-label="Vista frontal · '+title+'" viewBox="'+[left,0,right-left,high+.06].join(' ')+'" style="display:block;width:100%;max-height:36vh;border-radius:12px;background:#f6f2e9;margin:14px auto"><defs><linearGradient id="oak"><stop stop-color="#a88f6e"/><stop offset=".45" stop-color="#baa07c"/><stop offset="1" stop-color="#b59a77"/></linearGradient></defs>';
  svg+=rect(left,0,right-left,.10,'#71665a');
- if(id==='tower')svg+=rect(left+.04,.1,.65,2.6,'#b8916a')+rect(left+.69,.1,right-left-.69,.76,'#b8916a');
- if(id==='fridge')svg+=rect(left,.1,FRIDGE_NICHE_X-left,.76,'#bf976f')+rect(FRIDGE_NICHE_X+1.1,.1,.54,.76,'#bf976f');
- if(id==='sink')svg+=rect(left,.1,right-left,.76,'#bc936b');
+ if(id==='tower')svg+=rect(left+.04,.1,.65,2.6,CAB_WOOD)+rect(left+.69,.1,right-left-.69,.76,CAB_WOOD);
+ if(id==='fridge')svg+=rect(left,.1,FRIDGE_NICHE_X-left,.76,CAB_WOOD)+rect(FRIDGE_NICHE_X+1.1,.1,.54,.76,CAB_WOOD);
+ if(id==='sink')svg+=rect(left,.1,right-left,.76,CAB_WOOD);
  for(const a of wall.objects){
   if(!a.color||a.w<=0||a.h<=0||a.kind==='structure'||/electric|water|socket|point/.test(a.kind))continue;
   const panel=a.kind==='cab'&&a.h>.05;
@@ -348,13 +348,13 @@ function millPage(id){
  }
  if(id==='sink'){
   svg+=rect(p.K-2.085,.9,.045,.32,'#888d8c')+rect(p.K-2.085,1.2,.14,.024,'#888d8c')+rect(p.K-1.97,1.16,.025,.05,'#888d8c');
-  svg+=rect(p.K-2.56,1.47,1,.018,'#714d32')+rect(p.K-2.56,1.75,1,.02,'#846044');
+  svg+=rect(p.K-2.56,1.47,1,.018,'#b9ad99')+rect(p.K-2.56,1.75,1,.02,'#b9ad99');
   for(let i=0;i<3;i++)svg+=rect(p.K-1.87,1.5+i*.03,.18,.024,'#ede4d8');
   svg+=rect(p.K-2.42,1.49,.115,.16,'#696d5a')+rect(p.K-2.25,1.49,.1,.12,'#f2eaca');
  }
  if(id==='fridge')for(let i=0;i<3;i++)svg+=rect(.55+.115*i,1.49,.085,.08,'#f6ecdd');
  svg+='</svg>';
- return '<h1>Marcenaria da cozinha</h1><div style="display:flex;gap:5px;flex-wrap:wrap">'+Object.keys(millViews).map(k=>btn(millViews[k][0],'#marcenaria/'+k,'',k===id?'btn primary':'btn')).join('')+'</div>'+svg+'<div style="text-align:center;margin-bottom:14px">'+btn('Explorar em 3D','#armarios/'+id,'cube','btn primary')+'</div><h2>'+heading+'</h2><div class="card">'+rows.map(([name,note])=>'<strong>'+name+'</strong><p>'+note+'</p>').join('')+'</div><p>Carvalho natural · Marfim fosco · Puxadores pretos</p><p>Medidas de projeto. Confira os vãos acabados e as ferragens antes do corte.</p>';
+ return '<h1>Marcenaria da cozinha</h1><div style="display:flex;gap:5px;flex-wrap:wrap">'+Object.keys(millViews).map(k=>btn(millViews[k][0],'#marcenaria/'+k,'',k===id?'btn primary':'btn')).join('')+'</div>'+svg+'<div style="text-align:center;margin-bottom:14px">'+btn('Explorar em 3D','#armarios/'+id,'cube','btn primary')+'</div><h2>'+heading+'</h2><div class="card">'+rows.map(([name,note])=>'<strong>'+name+'</strong><p>'+note+'</p>').join('')+'</div><p>Amadeirado · Areia · Puxadores pretos</p><p>Medidas de projeto. Confira os vãos acabados e as ferragens antes do corte.</p>';
 }
 function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Marcenaria da cozinha','Pia, café, ilha e torre quente','#marcenaria/sink','plan')+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
 function mapPage(){return crumb('Casa','#casa')+'<h1>Mapa da casa</h1>'+map()}
