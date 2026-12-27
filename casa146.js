@@ -50,8 +50,8 @@ defs.push(...[
 const obj=id=>defs.find(x=>x.id===id);
 const points=o=>utilityModel().filter(x=>{if(o.id==='cooktop')return x.id==='E6';if(o.id==='seats')return [].includes(x.id);if(o.id==='tv')return x.id==='E12';if(o.id==='dining')return ['PD','I5'].includes(x.id);if(o.id==='llight')return netRoom(x)==='living'&&!['E12','PD','I5'].includes(x.id);if(o.id.endsWith('-ceiling'))return netRoom(x)===o.r&&x.layer==='lighting';if(o.r==='laundry')return ({laundrysink:['AF7','ES5'],washer:['E19','AF8','ES6'],laundrydrain:['RL2'],laundrylight:['I7','LL1','LED3']}[o.id]||[]).includes(x.id);return o.g&&utilityGroup(x)===o.g&&netRoom(x)===o.r});
 const specs=o=>{switch(o.id){
-case 'cabinet':return [['Inferiores da pia','Preparo, lixeira 50 cm, cuba 100 cm, lava-louças preservada, gavetões de louças'],['Parede da geladeira','Café e apoio com gavetões de 46 cm de cada lado'],['Superiores','Areia, duas linhas até o teto de 2,70 m'],['Torre quente','Fechamento até o teto; forno e micro-ondas preservados'],['Frentes','Inferiores no tom da mesa de jantar e superiores areia'],['Puxadores','Pretos foscos, retos, até 16 cm; modelo a confirmar']];
-case 'island':{const walls=islandWallPlan(p.IX-p.IW/2,p.IY-p.IH/2,p.IH),a=walls[0],b=walls[1],datum=p.T/2;return [['Comprimento',m(p.IH)],['Largura',m(p.IW)],['Tampo do cooktop','0,90 m'],['Tampo das banquetas','1,10 m'],['Largura dos tampos',m(penLowWidth())+' / '+m(p.IW-penLowWidth())+' (40 cm em balanço)'],['Posição','Encostada à parede da geladeira'],['Vão para pernas','0,40 m bruto; 0,39 m após porcelanato de 1 cm'],['Revestimento sob banquetas','Porcelanato amadeirado na face do bloco, no mesmo tom dos armários; modelo a definir'],['Armários inferiores','4 módulos nos 3 vãos da alvenaria'],['Larguras úteis',islandCabinetPlan(p.IX-p.IW/2,p.IY-p.IH/2,p.IH).map(a=>num(a.d*100)+' cm').join(' / ')],['Acabamento','Portas e gavetões sobrepostos às pontas da alvenaria; com puxadores pretos foscos; rodapé recuado'],['Organização','Gavetões / gavetões sob cooktop / temperos / gavetões de apoio'],['Profundidade modelada','62 cm'],['Reserva sob cooktop','17 cm com painel ventilado removível (a validar no manual)'],['A1 longitudinal',m(a.d)+' × '+m(a.w)+' · H '+m(a.h)],['A2 e A5 — extremidades',m(b.w)+' × '+m(b.d)+' · H '+m(b.h)],['A3 e A4 — internas 2 e 3',m(walls[2].w)+' × '+m(walls[2].d)+' · H '+m(walls[2].h)],['Vãos brutos',m(walls[2].z-b.z-b.d)+' cada'],['P1 até a alvenaria — lateral',m(b.x-kitchenAccessGeometry().px)],['Recuo longitudinal do bloco em relação à face P1',num(Math.round((kitchenAccessGeometry().pz-a.z-a.d)*10000)/100)+' cm'],['Comprimento bruto da alvenaria',m(a.d)],['Alinhamento da ponta acabada',Math.abs(kitchenAccessGeometry().pz-kitchenAccessGeometry().tip)<.001?'Granito alinhado à face P1; bloco atrás da pedra de 2 cm':'Conferir diferença entre granito e face P1'],['Parede esquerda até A1',m(a.x-datum)],['Parede esquerda até A2–A5',m(b.x-datum)],['Marcação dos muros desde a parede do fundo',walls.slice(1).map(w=>w.id+': '+num(Math.round((w.z-datum)*10000)/100)+' cm').join(' / ')],['Paredes esquerda / direita',m(p.IX-p.IW/2-p.T/2)+' / '+m(p.W-p.IX-p.IW/2)],['Blocos','14 cm (A1, A2 e A5) e 10 cm (A3 e A4) · sem complemento superior'],['Pedra','Preto São Gabriel'],['Espessura prevista','2 cm']];}
+case 'cabinet':return [['Inferiores da pia','Filtro, coleta dupla de 50 cm, acesso hidráulico de 100 cm e vão de 64 cm para a Brastemp'],['Parede da geladeira','Café à esquerda e três gavetas à direita'],['Superiores','Nicho sobre a cuba, portas marfim e maleiros em carvalho até 2,70 m'],['Torre quente','Formas embaixo e armários acima dos eletros'],['Puxadores','Barras pretas foscas, dimensionadas por frente']];
+case 'island':{const walls=islandWallPlan(p.IX-p.IW/2,p.IY-p.IH/2,p.IH),a=walls[0],b=walls[1],datum=p.T/2;return [['Comprimento',m(p.IH)],['Largura',m(p.IW)],['Tampo do cooktop','0,90 m'],['Tampo das banquetas','1,10 m'],['Largura dos tampos',m(penLowWidth())+' / '+m(p.IW-penLowWidth())+' (40 cm em balanço)'],['Posição','Encostada à parede da geladeira'],['Vão para pernas','0,40 m bruto; 0,39 m após porcelanato de 1 cm'],['Revestimento sob banquetas','Porcelanato amadeirado na face do bloco, no mesmo tom dos armários; modelo a definir'],['Armários inferiores','3 módulos nos 3 vãos da alvenaria'],['Larguras úteis',islandCabinetPlan(p.IX-p.IW/2,p.IY-p.IH/2,p.IH).map(a=>num(a.d*100)+' cm').join(' / ')],['Acabamento','Portas e gavetões sobrepostos às pontas da alvenaria; com puxadores pretos foscos; rodapé recuado'],['Organização','Canto com prateleiras / duas gavetas sob o cooktop / três gavetas de preparo'],['Profundidade modelada','62 cm'],['Reserva sob cooktop','17 cm com painel ventilado removível (a validar no manual)'],['A1 longitudinal',m(a.d)+' × '+m(a.w)+' · H '+m(a.h)],['A2 e A5 — extremidades',m(b.w)+' × '+m(b.d)+' · H '+m(b.h)],['A3 e A4 — internas 2 e 3',m(walls[2].w)+' × '+m(walls[2].d)+' · H '+m(walls[2].h)],['Vãos brutos',m(walls[2].z-b.z-b.d)+' cada'],['P1 até a alvenaria — lateral',m(b.x-kitchenAccessGeometry().px)],['Recuo longitudinal do bloco em relação à face P1',num(Math.round((kitchenAccessGeometry().pz-a.z-a.d)*10000)/100)+' cm'],['Comprimento bruto da alvenaria',m(a.d)],['Alinhamento da ponta acabada',Math.abs(kitchenAccessGeometry().pz-kitchenAccessGeometry().tip)<.001?'Granito alinhado à face P1; bloco atrás da pedra de 2 cm':'Conferir diferença entre granito e face P1'],['Parede esquerda até A1',m(a.x-datum)],['Parede esquerda até A2–A5',m(b.x-datum)],['Marcação dos muros desde a parede do fundo',walls.slice(1).map(w=>w.id+': '+num(Math.round((w.z-datum)*10000)/100)+' cm').join(' / ')],['Paredes esquerda / direita',m(p.IX-p.IW/2-p.T/2)+' / '+m(p.W-p.IX-p.IW/2)],['Blocos','14 cm (A1, A2 e A5) e 10 cm (A3 e A4) · sem complemento superior'],['Pedra','Preto São Gabriel'],['Espessura prevista','2 cm']];}
 case 'laundrysink':{const a=laundrySpec()[0];return [['Largura modelada',m(a.w)],['Profundidade modelada',m(a.d)],['Bancada prevista','Granito'],['Torneira','Centralizada']]}
 case 'washer':{const a=laundrySpec()[1];return [['Nicho modelado',m(a.w)+' × '+m(a.d)],['Equipamento','Lava e seca']]}
 case 'laundrydrain':return [['Ralo modelado',m(laundryDrain().size)],['Posição','Eixo do tanque · provisória']];
@@ -115,6 +115,7 @@ let lastViewer=mainHouseRoute,navTrail=[];
 function currentModelRoute(){return playerActive?route('player',playerRoom,walkWorkMode?'work':'normal'):route('viewer',uiRoom,uiView,typeof casaFloor!=='undefined'&&casaFloor==='upper'?'floor-upper':typeof casaFloor!=='undefined'&&casaFloor==='both'?'floor-both':uiRoom==='all'&&uiView==='3d'&&(!viewerContext||viewerContext==='none'||/^floor-/.test(viewerContext))?'floor-lower':(/^floor-/.test(viewerContext||'')?'none':viewerContext||'none'),activeProject==='custom'?'base':activeProject)}
 function go(h){
  if(h==='#casa')navTrail=[];
+ if(h.startsWith('#marcenaria/')&&location.hash.startsWith('#marcenaria/')){history.replaceState(null,'',h);renderRoute().catch(viewerError);return}
  if(location.hash===h){renderRoute().catch(viewerError);return}
  if(viewer&&!updatingViewer&&!execState)lastViewer=currentModelRoute();
  if(location.hash&&navTrail[navTrail.length-1]!==location.hash){navTrail.push(location.hash);if(navTrail.length>35)navTrail.shift()}
@@ -310,7 +311,52 @@ sh.addEventListener('change',e=>{
  if(box){box.hidden=!c;box.innerHTML=c?'<strong style="color:'+c.c+'">'+esc(c.id+' · '+c.name)+'</strong><p>'+num(c.b)+' mm² · disjuntor '+esc(c.breaker)+' · DN '+c.dn+' mm</p>'+c.dest.map(o=>'<div class="small">'+esc(o.name)+' · '+Math.round(o.h*100)+' cm'+(o.id==='E24'?' · ligação direta':'')+'</div>').join(''):'';}
 });
 
-function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
+const millViews={
+ sink:['Pia',[2.49,2.28,.54,1.31,2.26],'Acesso direto ao filtro e à hidráulica',[
+ ['Filtro · 38,5 cm','Porta única e fundo livre para alcançar o registro e a tomada.'],
+ ['Coleta dupla · 50 cm','Dois baldes lado a lado saem juntos. A posição permite descartar resíduos sem abrir o gabinete da cuba.'],
+ ['Cuba · 100 cm','Duas portas sem montante central. O triturador, o aquecedor e o sifão ficam acessíveis.'],
+ ['Lava-louças · 64 cm','Brastemp BLF62AP no piso. Com 86 cm livres sob a saia, a folga nominal superior é de 1 cm.'],
+ ['Aéreos','Nicho de 100 × 30 cm sobre a cuba. Guarde pratos e copos nos módulos fechados próximos à máquina.']]],
+ fridge:['Café',[1.67,2.49,1.56,1.26,.43],'Uma bancada livre para preparar o café',[
+ ['Café · 46 cm de bancada','Xícaras no nicho aberto. A porta inferior dá acesso ao canto e à prateleira em L.'],
+ ['Geladeira · 110 cm','A largura reservada foi mantida. Confira a ventilação do modelo escolhido.'],
+ ['Apoio · 54 cm','Gaveta rasa para temperos acima de duas fundas para potes e mantimentos. A largura inclui os arremates laterais.']]],
+ island:['Ilha',[1.14,1.98,2.9,.65,1.96],'Utensílios perto do cooktop',[
+ ['Canto · 90 cm','Duas prateleiras para travessas e peças de uso ocasional. O retorno limita a largura da porta.'],
+ ['Cocção · 98 cm','Duas gavetas baixas, painel de manutenção e grelha de ventilação. Confira os afastamentos no manual do cooktop.'],
+ ['Preparo · 90 cm','Divisórias de talheres na gaveta superior, louças no meio e panelas embaixo.']]],
+ tower:['Torre',[1.53,1.88,1.19,1.29,3.89],'Formas e acessórios junto ao forno',[
+ ['Torre · 65 cm','Dois gavetões abaixo do forno. Mantive a posição dos eletros e os armários superiores até o teto.'],
+ ['Canto da pia','Acesso por duas faces para alcançar as prateleiras internas.'],
+ ['Antes da fabricação','Conferir ventilação e medidas de instalação do forno e do micro-ondas com os manuais.']]]
+};
+function millPage(id){
+ const [title,,heading,rows]=millViews[id],wall=getWalls('kitchen').find(w=>w.id===id);
+ const bounds={sink:[.52,3.89,2.78],fridge:[.40,2.80,2.78],island:[0,p.IH,1.2],tower:[wall.width-towerX()-.69,wall.width-.42,2.78]}[id];
+ const [left,right,high]=bounds;
+ const rect=(x,y,w,h,fill,stroke='none')=>'<rect x="'+x+'" y="'+(high-y-h)+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".006"/>';
+ let svg='<svg role="img" aria-label="Vista frontal · '+title+'" viewBox="'+[left,0,right-left,high+.06].join(' ')+'" style="display:block;width:100%;max-height:36vh;border-radius:12px;background:#f6f2e9;margin:14px auto"><defs><linearGradient id="oak"><stop stop-color="#b78f68"/><stop offset=".45" stop-color="#d6b18a"/><stop offset="1" stop-color="#c39c75"/></linearGradient></defs>';
+ svg+=rect(left,0,right-left,.10,'#71665a');
+ if(id==='tower')svg+=rect(left+.04,.1,.65,2.6,'#b8916a')+rect(left+.69,.1,right-left-.69,.76,'#b8916a');
+ if(id==='fridge')svg+=rect(left,.1,FRIDGE_NICHE_X-left,.76,'#bf976f')+rect(FRIDGE_NICHE_X+1.1,.1,.54,.76,'#bf976f');
+ if(id==='sink')svg+=rect(left,.1,right-left,.76,'#bc936b');
+ for(const a of wall.objects){
+  if(!a.color||a.w<=0||a.h<=0||a.kind==='structure'||/electric|water|socket|point/.test(a.kind))continue;
+  const panel=a.kind==='cab'&&a.h>.05;
+  svg+=rect(a.u,a.y,a.w,a.h,a.color===CAB_WOOD?'url(#oak)':a.color,panel?'#8f806f':'none');
+ }
+ if(id==='sink'){
+  svg+=rect(p.K-2.085,.9,.045,.32,'#888d8c')+rect(p.K-2.085,1.2,.14,.024,'#888d8c')+rect(p.K-1.97,1.16,.025,.05,'#888d8c');
+  svg+=rect(p.K-2.56,1.47,1,.018,'#714d32')+rect(p.K-2.56,1.75,1,.02,'#846044');
+  for(let i=0;i<3;i++)svg+=rect(p.K-1.87,1.5+i*.03,.18,.024,'#ede4d8');
+  svg+=rect(p.K-2.42,1.49,.115,.16,'#696d5a')+rect(p.K-2.25,1.49,.1,.12,'#f2eaca');
+ }
+ if(id==='fridge')for(let i=0;i<3;i++)svg+=rect(.55+.115*i,1.49,.085,.08,'#f6ecdd');
+ svg+='</svg>';
+ return '<h1>Marcenaria da cozinha</h1><div style="display:flex;gap:5px;flex-wrap:wrap">'+Object.keys(millViews).map(k=>btn(millViews[k][0],'#marcenaria/'+k,'',k===id?'btn primary':'btn')).join('')+'</div>'+svg+'<div style="text-align:center;margin-bottom:14px">'+btn('Explorar em 3D','#armarios/'+id,'cube','btn primary')+'</div><h2>'+heading+'</h2><div class="card">'+rows.map(([name,note])=>'<strong>'+name+'</strong><p>'+note+'</p>').join('')+'</div><p>Carvalho natural · Marfim fosco · Puxadores pretos</p><p>Medidas de projeto. Confira os vãos acabados e as ferragens antes do corte.</p>';
+}
+function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Marcenaria da cozinha','Pia, café, ilha e torre quente','#marcenaria/sink','plan')+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
 function mapPage(){return crumb('Casa','#casa')+'<h1>Mapa da casa</h1>'+map()}
 function island(){const w=p.IH*65,h=p.IW*65;return '<svg class="diagram" viewBox="0 0 '+(w+75)+' '+(h+75)+'" aria-label="Contorno geral do tampo"><rect x="25" y="30" width="'+w+'" height="'+h+'" rx="3" fill="#303638"/><path d="M25 19H'+(25+w)+'" stroke="currentColor"/><text x="'+(25+w/2)+'" y="14" text-anchor="middle" fill="currentColor" font-size="12">'+m(p.IH)+'</text><text x="'+(25+w+5)+'" y="'+(30+h/2)+'" fill="currentColor" font-size="10">'+m(p.IW)+'</text><text x="'+(25+w/2)+'" y="'+(30+h/2)+'" fill="white" text-anchor="middle" font-size="13">Tampo</text><text x="'+(25+w/2)+'" y="'+(50+h)+'" text-anchor="middle" fill="currentColor" font-size="10">Contorno geral · não indica apoios</text></svg>'}
 function pointRows(pts){return Object.entries(pointNames).map(([k,n])=>{const a=pts.filter(x=>x.layer===k);return a.length?'<h2>'+n+' · '+a.length+'</h2><div class="list">'+a.map(x=>pointLink(x,netRoom(x))).join('')+'</div>':''}).join('')||'<div class="empty">Nenhum ponto encontrado.</div>'}
@@ -401,7 +447,7 @@ window.addEventListener('casaFloorChanged',()=>{if(!playerActive){syncProjectDis
 function chooseLayer(l){activeProject=projectChoices.some(x=>x[0]===l)?l:'base';setLayers('base');if(l==='allnet'){for(const k of ['electric','water','lighting','dims'])el(k).checked=true;uiRoutes=true}else if(l==='structure'){for(const [k] of layerDefs)el(k).checked=k==='structure'||k==='dims'}else if(layerDefs.some(x=>x[0]===l)){el(l).checked=true;if(['electric','water','lighting'].includes(l))el('dims').checked=true}utilityFocus='all';uiSelected='';refreshUnified(true)}
 projectSelect.onchange=async()=>{const l=projectSelect.value;if(l==='custom'){activeProject='custom';setBottom('layers');return}viewerContext='none';updatingViewer=true;try{if(l==='allnet'&&uiView!=='networkPlan')await selectUnifiedView('networkPlan');else if(l!=='allnet'&&uiView==='networkPlan')await selectUnifiedView('2d');chooseLayer(l)}finally{updatingViewer=false;syncProjectDisplay();rememberViewer()}};
 // Player is a separate screen with only native walking controls.
-el('walkExit').onclick=()=>returnToModel();
+el('walkExit').onclick=()=>location.hash.startsWith('#armarios/')?navBack():returnToModel();
 el('walkExit').title='Sair do jogador e voltar ao menu';
 el('walkExit').setAttribute('aria-label','Voltar ao menu principal');
 el('walkPanel').querySelector('strong').textContent='Ajustes do jogador';
@@ -451,7 +497,11 @@ async function showPlayer(room,work,dish=false){
  selectUnifiedRoom('all');setLayers('base');activeProject='base';restoreNavigation();await startWalk();if(serial!==generation||!viewer)return;
  if(cameraMode!=='walk'||!renderer||!camera)throw Error('O jogador não foi inicializado');
  if(room!=='all'&&names[room]){walkSpawn(room);el('walkViewpoint').value=room}else{el('walkViewpoint').value='living'}
- if(dish){
+ if(typeof dish==='string'){
+  const [x,z,X,Y,Z]=millViews[dish][1];
+  camera.position.set(x,walkEye,z);controls.target.set(X,Y,Z);camera.lookAt(controls.target);
+  walkMessage('Toque nas portas e gavetas para abrir');
+ }else if(dish){
   sinkLayers.dishwasher=true;applySinkVisibility();
   camera.position.set(p.T/2+1.72,walkEye,3.15);
   controls.target.set(p.T/2+.63,.48,2.88);
@@ -467,6 +517,7 @@ async function showPlayer(room,work,dish=false){
  updatingViewer=false;lastViewer=currentModelRoute();finishPlayerTransition();
 }
 function normalizeRoute(a){
+ if(['marcenaria','armarios'].includes(a[0]))return route(a[0],Object.hasOwn(millViews,a[1])?a[1]:'sink');
  if(a[0]==='lava-loucas')return '#lava-loucas';
  if(a[0]==='lab')return labUnlocked&&a[1]==='touch'?labRoute:mainHouseRoute;
  const validPoint=a[0]==='casa'&&a[2]?.startsWith('point-')&&utilityModel().some(x=>x.id===a[2].slice(6));
@@ -494,6 +545,7 @@ async function renderRoute(){
  if(execState)stopExecution();
  if(a[0]==='viewer'){showViewer(a[1],a[2],a[3],a[4]).catch(viewerError);return}
  if(a[0]==='lab'){showLabTouch().catch(e=>{labExit();viewerError(e)});return}
+ if(a[0]==='armarios'){showPlayer('kitchen',false,a[1]).catch(viewerError);return}
  if(a[0]==='lava-loucas'){showPlayer('kitchen',false,true).catch(viewerError);return}
  if(a[0]==='player'){showPlayer(a[1],a[2]==='work').catch(viewerError);return}
  const serial=++generation;
@@ -506,7 +558,7 @@ async function renderRoute(){
  const tab=a[0];last=target;current={tab,r:a[1],id:a[2]};host.toggleAttribute('home',target===mainHouseRoute);syncHomeViewport();requestAnimationFrame(syncHomeViewport);
  top.innerHTML='<button type="button" class="navback" data-go="nav-back" aria-label="Voltar" title="Voltar">←</button><div class="grow"><div class="title">'+({obra:'Obra',settings:'Ajustes',casa:'Minha Casa'}[tab]||'Minha Casa')+'</div><div class="sub">'+esc(documentVersion())+'</div></div><button type="button" class="navclose" data-go="return-model" aria-label="Voltar à casa" title="Voltar à casa">×</button>';
  const point=a[2]?.startsWith('point-')?utilityModel().find(x=>x.id===a[2].slice(6)):null;
- const html=tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():a[1]==='granitos'?granitePage():a[1]==='eletrica'?electricalPage():a[1]==='iluminacao'?electricalPage(true):point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
+ const html=tab==='marcenaria'?millPage(a[1]):tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():a[1]==='granitos'?granitePage():a[1]==='eletrica'?electricalPage():a[1]==='iluminacao'?electricalPage(true):point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
  if(target===mainHouseRoute)top.innerHTML='<div class="grow"><div class="title">Minha Casa</div><div class="sub">'+esc(documentVersion())+'</div></div><button class="update-top" data-go="open-update" aria-label="Atualizar aplicativo">'+rotateIcon+'Atualizar</button><button type="button" class="iconbtn share-top" data-go="share-app" aria-label="Compartilhar link do aplicativo" title="Compartilhar link">'+ico('share')+'</button><button class="iconbtn" data-go="#settings" aria-label="Configurações" title="Configurações">'+ico('settings')+'</button>';wrap.innerHTML=html+(storageError?'<p class="warn">'+esc(storageError)+'</p>':'');nav.innerHTML='';nav.hidden=true;content.scrollTop=0;finishPlayerTransition();
  if(tab==='settings'&&a[1]==='update'&&autoCheckUpdate){autoCheckUpdate=false;runUpdate()}
 }
@@ -717,5 +769,5 @@ async function showLabTouch(){
  if(location.hash!==labRoute||!playerActive||cameraMode!=='walk')return;
  labBuild();labOriginalFilters=[walkWorkElectric,walkWorkWater,walkWorkSizes,walkWorkDims,walkGraniteMeasures];labActive=true;document.body.classList.add('casa-lab-touch');labPanel.hidden=false;labSyncWork();labSay('Toque no chão · arraste para olhar');
 }
-history.replaceState(null,'',location.hash==='#lava-loucas'?location.hash:mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
+history.replaceState(null,'',(location.hash==='#lava-loucas'||/^#(marcenaria|armarios)(\/|$)/.test(location.hash))?location.hash:mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
 })();
