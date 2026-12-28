@@ -421,7 +421,7 @@ function piaPage(view){
  row('Lorenzetti Versátil · modelo do projeto','220 V · 5.500 W · 12,2 × 18,6 × 10 cm. Posição e conexões a conferir na montagem.')+
  row('Electrolux LL14X · 220 V','59,8 × 84,5 × 61 cm. Aberta, ocupa 121 cm mais o recuo traseiro de 3 cm.')+btn('Ver abertura da LL14X','#lava-loucas');
  }
- return '<section style="max-width:620px;margin:auto">'+crumb('Casa','#casa')+'<h1>Pia e instalações</h1><p>São Gabriel · medidas em centímetros</p><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">'+[['Corte',''],['Planta','planta'],['Pontos','pontos'],['3D','3d']].map(([t,a])=>btn(t,'#pia'+(a?'/'+a:''),'',(view||'')===a?'btn primary':'btn')).join('')+'</div><svg role="img" aria-label="'+caption+'" viewBox="0 0 360 '+(plan?270:350)+'" style="display:block;background:#f5f9fb;border-radius:16px;width:100%;max-height:450px">'+s+'</svg><p>'+caption+'</p>'+data+'</section>';
+ return '<section style="max-width:620px;margin:auto">'+crumb('Casa','#casa')+'<h1>Pia e instalações</h1><p>São Gabriel · medidas em centímetros</p><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">'+[['Corte',''],['Planta','planta'],['Pontos','pontos'],['3D','3d']].map(([t,a])=>btn(t,'#pia'+(a?'/'+a:''),'',(view||'')===a?'btn primary':'btn')).join('')+'</div><div class="actions" style="margin-bottom:10px">'+btn('↓ Sob a pia · Móveis','#pia/moveis')+btn('↓ Sob a pia · Obra','#pia/obra')+'</div><svg role="img" aria-label="'+caption+'" viewBox="0 0 360 '+(plan?270:350)+'" style="display:block;background:#f5f9fb;border-radius:16px;width:100%;max-height:450px">'+s+'</svg><p>'+caption+'</p>'+data+'</section>';
 }
 
 function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Pia e instalações','TriPlus · corte, pontos e ligações','#pia','plan')+link('Marcenaria da cozinha','Pia, café, ilha e torre quente','#marcenaria/sink','plan')+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
@@ -594,7 +594,7 @@ async function showPlayer(room,work,dish=false){
 }
 function normalizeRoute(a){
  if(['marcenaria','armarios'].includes(a[0]))return route(a[0],Object.hasOwn(millViews,a[1])?a[1]:'sink');
- if(a[0]==='pia')return ['planta','pontos','3d'].includes(a[1])?'#pia/'+a[1]:'#pia';
+ if(a[0]==='pia')return ['planta','pontos','3d','obra','moveis'].includes(a[1])?'#pia/'+a[1]:'#pia';
  if(a[0]==='lava-loucas')return '#lava-loucas';
  if(a[0]==='lab')return labUnlocked&&a[1]==='touch'?labRoute:mainHouseRoute;
  const validPoint=a[0]==='casa'&&a[2]?.startsWith('point-')&&utilityModel().some(x=>x.id===a[2].slice(6));
@@ -614,7 +614,7 @@ function viewerError(e){
  top.innerHTML='<div class="grow"><div class="title">Minha Casa</div><div class="sub">'+esc(documentVersion())+'</div></div>';
  wrap.innerHTML='<h1>Não foi possível abrir a vista</h1><p>O projeto foi preservado. Tente abrir outra vista.</p><div class="actions">'+btn('Planta 2D',route('viewer','all','2d','none','base'))+btn('3D externo',route('viewer','all','3d','none','base'))+btn('Ajustes','#settings')+'</div>';
 }
-async function renderRoute(){
+async function renderRoute(){if(piaState)piaExit(false);
  if(location.hash!==labRoute&&(labActive||labUnlocked))labExit();
  rememberFolds();toolsMenu.hidden=true;
  const target=normalizeRoute(parse());if(location.hash!==target)history.replaceState(null,'',target);const a=parse();
@@ -622,9 +622,10 @@ async function renderRoute(){
  if(!['marcenaria','armarios'].includes(a[0])&&millChoice){millChoice=0;setMillColors(0)}
  if(a[0]==='exec'){startExecution(a[1],a[2]).catch(e=>{stopExecution();viewerError(e)});return}
  if(execState)stopExecution();
+ if(a[0]==='pia'&&['obra','moveis'].includes(a[1])){showPlayer('kitchen',a[1]==='obra').then(()=>{if(location.hash===target)return piaEnter()}).catch(viewerError);return}
  if(a[0]==='pia'&&a[1]==='3d'){
    Object.keys(sinkLayers).forEach(k=>sinkLayers[k]=true);syncSinkInputs();
-   showViewer('kitchen','3d','sink','base').then(()=>{if(location.hash==='#pia/3d')return openSinkOriginal3D(true)}).catch(viewerError);return}
+   showViewer('kitchen','3d','sink','base').then(()=>{if(location.hash==='#pia/3d')return openSinkOriginal3D(true).then(()=>location.hash==='#pia/3d'&&piaEnter())}).catch(viewerError);return}
  if(a[0]==='viewer'){showViewer(a[1],a[2],a[3],a[4]).catch(viewerError);return}
  if(a[0]==='lab'){showLabTouch().catch(e=>{labExit();viewerError(e)});return}
  if(a[0]==='armarios'){showPlayer('kitchen',false,a[1]).catch(viewerError);return}
