@@ -67,7 +67,7 @@ case 'cooktop':return [['Referência do equipamento','75 × 52 cm'],['Recorte','
 case 'seats':return [['Assento','80 cm (provisório)'],['Tampo','1,10 m']];
 case 'baththreshold':case 'laundrythreshold':{const a=finishThresholdSpecs().find(x=>x.name.includes(o.r==='lavabo'?'banheiro':'lavanderia'));return [['Material','Preto São Gabriel'],['Dimensão modelada',a?m(a.w)+' × '+m(a.d):'A conferir']]}
 case 'outerlight':return [['Posição prevista','Sob cada degrau'],['Cor','Luz quente']];
-case 'sink':return [['Parede da bancada',m(p.K)],['Material','Preto São Gabriel']];
+case 'sink':return [['Ecosul TriPlus','84 × 48 × 25 cm'],['ES1 · eixo sobre o piso','40 cm'],['Parede da bancada',m(p.K)],['Material','Preto São Gabriel']];
 case 'innerstairs':return [['Largura',m(stair.width)],['Vão em L',m(stair.openA)+' × '+m(stair.openB)],['Degraus modelados',String(stair.n1+stair.ng+stair.n2)]];
 case 'outerstairs':{const x=exteriorSpec();return [['Degraus',String(x.n)],['Largura',m(x.stepW)],['Pisada / espelho',m(x.tread)+' / '+m(x.rise)]]}
 case 'drain':{const x=exteriorSpec();return [['Comprimento pretendido',m(x.drainTarget)],['Comprimento modelado',m(x.drainW)]]}
@@ -142,13 +142,13 @@ function rememberFolds(){sh.querySelectorAll('[data-fold]').forEach(x=>{foldOpen
 function graniteSchedule(){
  const wall=p.T/2,low=penLowWidth(),tank=laundrySpec()[0],cm=v=>Number((v*100).toFixed(2)).toLocaleString('pt-BR',{maximumFractionDigits:2}),dim=(a,b)=>cm(a)+' × '+cm(b)+' cm';
  return [
- ['Cozinha — bancada principal da pia',dim(p.K-p.T,.65),cm(PEN_STONE)+' cm','Trecho inicial de 60 × 60 cm; restante com 65 cm de profundidade. Altura '+cm(PEN_LOW)+' cm. Cuba modelada 100 × 44 cm; conferir gabarito.'],
+ ['Cozinha — bancada principal da pia',dim(p.K-p.T,.65),cm(PEN_STONE)+' cm','Trecho inicial de 60 × 60 cm; restante com 65 cm de profundidade. Altura '+cm(PEN_LOW)+' cm. TriPlus 84 × 48 × 25 cm sob a pedra. Recorte somente pelo gabarito da cuba.'],
  ['Cozinha — retorno da torre quente',dim(towerReturnWidth(),.65),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
  ['Cozinha — bancada do café',dim(CAFE_W,.60),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
  ['Cozinha — saia da bancada da pia',dim(p.K-p.T,GRANITE_APRON-PEN_STONE),cm(GRANITE_TRIM)+' cm','Altura aparente final 4 cm, incluindo tampo. Retorno da torre também com saia.'],
  ['Cozinha — guarnição integrada à pia',dim(SINK_WET_LENGTH,SINK_RIM_WIDTH),cm(PEN_STONE)+' cm','Faixa de 7 cm integrada ao tampo no mesmo nível, sem ressalto nem chapa adicional; não somar à área de pedra.'],
  ['Península — saia lado dos armários',dim(p.IH-PEN_RETURN_DEPTH,GRANITE_APRON-PEN_ISLAND_STONE),cm(GRANITE_TRIM)+' cm','Altura aparente final 4 cm com o tampo de 2 cm. Sem saia do lado das banquetas.'],
- ['Cozinha — frontão da área molhada',dim(p.K-p.T,SINK_FRONTON),cm(GRANITE_TRIM)+' cm','Frontão contínuo de 22 cm na parede da pia, sem degraus; retornos com 20 cm.'],
+ ['Cozinha — frontão da área molhada',dim(p.K-p.T,SINK_FRONTON),cm(GRANITE_TRIM)+' cm','Frontão contínuo de 20 cm na parede da pia, sem degraus; retornos com 20 cm.'],
  ['Cozinha — frontão retorno café',dim(FRIDGE_NICHE_X-wall,RETURN_FRONTON),cm(GRANITE_TRIM)+' cm','Retorno junto à parede da geladeira.'],
  ['Cozinha — frontão retorno torre',dim(towerX()-wall,RETURN_FRONTON),cm(GRANITE_TRIM)+' cm','Retorno junto à torre quente.'],
  ['Península — retorno em L',dim(Math.max(0,p.IX-p.IW/2-FRIDGE_NICHE_END),PEN_RETURN_DEPTH),cm(PEN_ISLAND_STONE)+' cm','Tampo integrado ao lado de preparo, junto à geladeira.'],
@@ -315,7 +315,7 @@ const millViews={
  sink:['Pia',[2.49,2.28,.54,1.31,2.26],'Acesso direto ao filtro e à hidráulica',[
  ['Filtro · 38,5 cm','Porta única e fundo livre para alcançar o registro e a tomada.'],
  ['Coleta dupla · 50 cm','Dois baldes lado a lado saem juntos. A posição permite descartar resíduos sem abrir o gabinete da cuba.'],
- ['Cuba · 100 cm','Duas portas sem montante central. O triturador, o aquecedor e o sifão ficam acessíveis.'],
+ ['Gabinete da cuba · 100 cm','Duas portas sem montante central. O triturador, o aquecedor e o sifão ficam acessíveis.'],
  ['Lava-louças · 64 cm','Electrolux LL14X no piso. Com 86 cm livres sob a saia, sobram 1,5 cm acima e 2,1 cm de cada lado.'],
  ['Aéreos','Nicho de 100 × 30 cm sobre a cuba. Guarde pratos e copos nos módulos fechados próximos à máquina.']]],
  fridge:['Café',[1.67,2.49,1.56,1.26,.43],'Uma bancada livre para preparar o café',[
@@ -378,7 +378,53 @@ function millPage(id){
  svg+='</svg>';
  return '<h1>Marcenaria da cozinha</h1><div style="display:flex;gap:5px;flex-wrap:wrap">'+Object.keys(millViews).map(k=>btn(millViews[k][0],'#marcenaria/'+k,'',k===id?'btn primary':'btn')).join('')+'</div>'+svg+'<strong>Prévia de cores</strong><p style="margin:3px 0;font-size:13px">Superiores em cima, inferiores embaixo.</p>'+millTabs()+'<div style="text-align:center;margin-bottom:14px">'+btn('Explorar em 3D','#armarios/'+id,'cube','btn primary')+'</div><h2>'+heading+'</h2><div class="card">'+rows.map(([name,note])=>'<strong>'+name+'</strong><p>'+note+'</p>').join('')+'</div><p>Cores aproximadas. A prévia não altera o projeto salvo.</p><p>Medidas de projeto. Confira os vãos acabados e as ferragens antes do corte.</p>';
 }
-function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Marcenaria da cozinha','Pia, café, ilha e torre quente','#marcenaria/sink','plan')+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
+function piaPage(view){
+ const {disposer:d,bowl:b,heater:h,cabinet:k}=sinkServiceDimensions(),wp=kitchenWallPointSpec();
+ const n=x=>(x*100).toLocaleString('pt-BR',{maximumFractionDigits:1}),cm=x=>n(x)+' cm',out=d.top-d.exit,es=wp.ES1.h,base=d.top-d.h;
+ const plan=view==='planta',points=view==='pontos',ink='#193646',teal='#006c64',blue='#1460a0',copper='#99400b';
+ const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',
+ line=(x,y,X,Y,c=ink,w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>',
+ txt=(x,y,t,c=ink,a='middle')=>'<text x="'+x+'" y="'+y+'" font-weight="600" font-size="12" fill="'+c+'" text-anchor="'+a+'">'+t+'</text>',
+ dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',
+ y=a=>330-300*a,x=z=>30+300*(k.z+k.w-z);
+ let s='',caption='';
+ if(plan){
+ s=rect(30,40,300,195,ink,3)+rect(30,40,300,6,"#455a64")+rect(x(b.z+b.w),65.5,300*b.w,300*b.d,'#9eb4be',5)+rect(58.5,70,243,135,'#deebee',4)+dot(180,137.5,17.1,'#718993')+dot(180,137.5,12,ink)+dot(180,55.75,8,'#e4ebef')+line(180,55.75,180,115,'#90a6af',9)+dot(288,55.75,5,'#ffbc74')+line(288,48,288,25,copper)+txt(288,19,'Botão Ø33 mm',copper)+txt(125,19,'Parede · 100 cm')+txt(180,190,'84 × 48 cm')+txt(180,227,'Frente · 8,5 cm','#fff')+txt(180,256,'8 cm de cada lado da cuba');
+ caption='Vista de cima do módulo de 100 × 65 cm. Faixas de 8,5 cm na frente e atrás, antes do frontão de 2 cm. Restam 6,5 cm atrás. Botão simulado 36 cm à direita da torneira. Ralo central e contorno externo ilustrativos para locação. Não usar como gabarito.';
+ }else if(points){
+ s=rect(30,60,300,270,'#dde7ed')+rect(30,60,300,6,ink)+rect(30,300,300,30,'#c3d2dc')+txt(180,36,'Parede atrás da cuba · vista de frente')+txt(92,320,'Sóculo · 10 cm');
+ for(const [id,color,dy] of [['E24',copper,-15],['E25',copper,-15],['E4',copper,-15],['AF2',blue,25],['AF1',blue,25],['ES1',teal,25]]){
+ const a=wp[id],u=x(a.z),v=y(a.h);
+ s+=line(u,id[0]==='A'?66:330,u,v,color,2)+dot(u,v,id==='ES1'?7.5:5,color)+rect(u-15,v+dy-12,30,16,'#fff',4)+txt(u,v+dy,id,color);
+ }
+ caption='Laranja indica elétrica, azul indica água fria e verde indica esgoto. Posições medidas pelo centro do ponto, a partir da lateral esquerda do módulo e do piso acabado.';
+ }else{
+ const label=(a,t,c=ink)=>line(189,y(a),216,y(a),c)+txt(222,y(a)+4,t,c,'start');
+ s=rect(12,48,9,282,'#b9cbd5')+rect(21,y(PEN_LOW),195,6,ink)+rect(46.5,y(PEN_LOW-PEN_STONE),144,75,'#b8ced8',4)+rect(50,60,137,77,'#edf5f8')+txt(118,102,'TriPlus · 25 cm')+rect(21,y(k.plinth),165,30,'#d3dfe6')+line(12,330,340,330)+rect(105,y(d.top),27,18,'#718793')+rect(118.5-150*d.w,y(d.top)+18,300*d.w,300*d.h-25,ink,9)+rect(104,y(base)-7,29,7,ink)+txt(118,y(d.top)+79,'40,2','#fff')+txt(118,y(d.top)+94,'cm','#fff')+line(21,y(es),75,y(es),teal,3)+dot(21,y(es),7.5,teal)+dot(118.5,y(out),6,'#ffbc74')+line(124,y(out),214,y(out),copper,2)+label(PEN_LOW,'Tampo  '+cm(PEN_LOW))+label(d.top,'Fundo  '+cm(d.top))+label(out,'Saída  '+cm(out),copper)+label(es,'ES1  '+cm(es),teal)+label(base,'Base  '+cm(base))+txt(108,319,'Sóculo · 10 cm')+txt(285,322,'Piso · 0 cm')+txt(116,36,'65 cm de bancada');
+ caption='Corte pelo ralo. O ponto laranja indica a saída lateral projetada. A diferença entre eixos não corresponde ao espaço livre para o sifão.';
+ }
+ const row=(title,desc)=>'<div style="padding:10px 0;border-top:1px solid #8ba2ae55"><strong>'+title+'</strong><div style="font-size:14px;line-height:1.45;margin-top:3px">'+desc+'</div></div>';
+ let data='';
+ if(points){
+ data='<h2>Centros dos pontos em cm</h2><table style="width:100%;text-align:right;font-size:14px;line-height:2"><thead><tr><th style="text-align:left">Ponto</th><th>Da esquerda</th><th>Altura</th></tr></thead><tbody>'+Object.entries({AF2:'Máquina',E4:'Máquina',ES1:'Esgoto',E25:'Triturador',AF1:'Aquecedor',E24:'Aquecedor'}).map(([id,t])=>'<tr><td style="text-align:left">'+id+' · '+t+'</td><td>'+n(k.z+k.w-wp[id].z)+'</td><td>'+n(wp[id].h)+'</td></tr>').join('')+'</tbody></table><h2>Água e esgoto</h2>'+row('AF1 e AF2 · tubos de 25 mm no modelo','Aquecedor com entrada de ½″ e flexíveis quente e frio até o misturador. Registro de ¾″ para a LL14X.')+row('ES1 · DN 50 compartilhado','Sifão liso após o triturador. Descarga da máquina no bocal do triturador, com laço alto simulado. Sem triturador, usar a entrada própria do sifão. Conferir conexões, alturas e comprimentos com as peças.')+'<h2>Circuitos de 220 V</h2><p>Estimativa do quadro ao ponto, com 15% de margem. Cada circuito considera duas fases e terra. Validar proteção e bitolas com o eletricista.</p>';
+ for(const c of kitchenCircuitModel().cs.filter(c=>['C04','C09','C11'].includes(c.id))){
+ const m=a=>a.toFixed(1).replace('.',',')+' m';
+ data+=row(c.id+' · '+c.ids[0]+' · '+c.name,(c.id==='C09'?'Ligação direta':'Tomada 2P+T')+' · 3 × '+c.b+' mm²<br>'+m(c.wireM/3)+' por condutor · '+m(c.wireM)+' de fio<br>Eletroduto DN '+c.dn+' · '+m(c.conduitM));
+ }
+ data+=btn('Todos os circuitos','#casa/eletrica');
+ }else{
+ data=(plan?'':row(cm(out-es)+' entre os eixos','Manter ES1 a 40 cm para o teste. Conferir flange, cotovelo, sifão e caimento com a cuba montada antes de mexer na parede.'))+
+ row('Parede da pia · conferir na obra','O modelo tem '+cm(p.K-p.T)+' entre faces e '+cm(p.K)+' entre eixos. A referência informada foi 425 cm. Confirmar o vão acabado antes da fabricação.')+
+ row('Ecosul TriPlus · 84 × 48 × 25 cm','Cuba única sob o São Gabriel de 2 cm. Saia de 4 cm. Confirmar recorte, trilhos, posição da válvula de 4½″ e espaço para a fixação.')+
+ row('Tramontina Prime 94522/003 · simulação','220 V · 0,75 HP · Ø21,9 × 40,2 cm. Com saída, 28,1 cm. Eixo 16,6 cm abaixo da flange. Base a '+cm(base-k.plinth)+' acima do sóculo, antes de descontar o fundo do armário.')+
+ row('Docol Spice Pro Inox · referência','90080576016 · envelope aproximado de 42,9 cm de altura e 25,2 cm de comprimento. Conferir recuo da alavanca, curso da ducha e furação. O botão pneumático do triturador usa uma mangueira de ar e furo de Ø33 mm.')+
+ row('Lorenzetti Versátil · modelo do projeto','220 V · 5.500 W · 12,2 × 18,6 × 10 cm. Posição e conexões a conferir na montagem.')+
+ row('Electrolux LL14X · 220 V','59,8 × 84,5 × 61 cm. Aberta, ocupa 121 cm mais o recuo traseiro de 3 cm.')+btn('Ver abertura da LL14X','#lava-loucas');
+ }
+ return '<section style="max-width:620px;margin:auto">'+crumb('Casa','#casa')+'<h1>Pia e instalações</h1><p>São Gabriel · medidas em centímetros</p><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">'+[['Corte',''],['Planta','planta'],['Pontos','pontos'],['3D','3d']].map(([t,a])=>btn(t,'#pia'+(a?'/'+a:''),'',(view||'')===a?'btn primary':'btn')).join('')+'</div><svg role="img" aria-label="'+caption+'" viewBox="0 0 360 '+(plan?270:350)+'" style="display:block;background:#f5f9fb;border-radius:16px;width:100%;max-height:450px">'+s+'</svg><p>'+caption+'</p>'+data+'</section>';
+}
+
+function homeMenu(){return '<h1>Menu principal</h1><p>Escolha o que deseja acessar.</p><div class="hero home-hero player-first"><strong>Explore sua casa</strong><p>Interaja com os móveis, acenda as luzes e visualize a obra.</p>'+btn('Entrar no modo jogador',route('player','all','normal'),'cube','btn primary')+'</div><div class="list home-main-list">'+link('Pia e instalações','TriPlus · corte, pontos e ligações','#pia','plan')+link('Marcenaria da cozinha','Pia, café, ilha e torre quente','#marcenaria/sink','plan')+link('Visualização 3D','Casa completa: térreo e primeiro andar',route('viewer','all','3d','floor-both','base'),'cube')+link('Planta 2D e vistas técnicas','Plantas, paredes, teto e camadas',route('viewer','all','2d','none','base'),'plan')+link('1º andar','Planta do pavimento superior',route('viewer','all','2d','floor-upper','base'),'plan')+link('Obra','Alvenaria, instalações e execução','#obra','work')+link('Projeto elétrico','Tomadas, equipamentos e materiais',route('casa','eletrica'),'plan')+link('Projeto de iluminação','Cozinha, lavabo, lavanderia e lista de fios',route('casa','iluminacao'),'plan')+link('Medidas dos granitos','Tampos, recortes e peças verticais para a marmoraria',route('casa','granitos'),'plan')+link('Mapa de ambientes','Localizar cômodos',route('casa','map'),'plan')+link('Ajustes','Iluminação, navegação e aplicativo','#settings','settings')+'</div>'}
 function mapPage(){return crumb('Casa','#casa')+'<h1>Mapa da casa</h1>'+map()}
 function island(){const w=p.IH*65,h=p.IW*65;return '<svg class="diagram" viewBox="0 0 '+(w+75)+' '+(h+75)+'" aria-label="Contorno geral do tampo"><rect x="25" y="30" width="'+w+'" height="'+h+'" rx="3" fill="#303638"/><path d="M25 19H'+(25+w)+'" stroke="currentColor"/><text x="'+(25+w/2)+'" y="14" text-anchor="middle" fill="currentColor" font-size="12">'+m(p.IH)+'</text><text x="'+(25+w+5)+'" y="'+(30+h/2)+'" fill="currentColor" font-size="10">'+m(p.IW)+'</text><text x="'+(25+w/2)+'" y="'+(30+h/2)+'" fill="white" text-anchor="middle" font-size="13">Tampo</text><text x="'+(25+w/2)+'" y="'+(50+h)+'" text-anchor="middle" fill="currentColor" font-size="10">Contorno geral · não indica apoios</text></svg>'}
 function pointRows(pts){return Object.entries(pointNames).map(([k,n])=>{const a=pts.filter(x=>x.layer===k);return a.length?'<h2>'+n+' · '+a.length+'</h2><div class="list">'+a.map(x=>pointLink(x,netRoom(x))).join('')+'</div>':''}).join('')||'<div class="empty">Nenhum ponto encontrado.</div>'}
@@ -548,6 +594,7 @@ async function showPlayer(room,work,dish=false){
 }
 function normalizeRoute(a){
  if(['marcenaria','armarios'].includes(a[0]))return route(a[0],Object.hasOwn(millViews,a[1])?a[1]:'sink');
+ if(a[0]==='pia')return ['planta','pontos','3d'].includes(a[1])?'#pia/'+a[1]:'#pia';
  if(a[0]==='lava-loucas')return '#lava-loucas';
  if(a[0]==='lab')return labUnlocked&&a[1]==='touch'?labRoute:mainHouseRoute;
  const validPoint=a[0]==='casa'&&a[2]?.startsWith('point-')&&utilityModel().some(x=>x.id===a[2].slice(6));
@@ -575,6 +622,9 @@ async function renderRoute(){
  if(!['marcenaria','armarios'].includes(a[0])&&millChoice){millChoice=0;setMillColors(0)}
  if(a[0]==='exec'){startExecution(a[1],a[2]).catch(e=>{stopExecution();viewerError(e)});return}
  if(execState)stopExecution();
+ if(a[0]==='pia'&&a[1]==='3d'){
+   Object.keys(sinkLayers).forEach(k=>sinkLayers[k]=true);syncSinkInputs();
+   showViewer('kitchen','3d','sink','base').then(()=>{if(location.hash==='#pia/3d')return openSinkOriginal3D(true)}).catch(viewerError);return}
  if(a[0]==='viewer'){showViewer(a[1],a[2],a[3],a[4]).catch(viewerError);return}
  if(a[0]==='lab'){showLabTouch().catch(e=>{labExit();viewerError(e)});return}
  if(a[0]==='armarios'){showPlayer('kitchen',false,a[1]).catch(viewerError);return}
@@ -590,7 +640,7 @@ async function renderRoute(){
  const tab=a[0];last=target;current={tab,r:a[1],id:a[2]};host.toggleAttribute('home',target===mainHouseRoute);syncHomeViewport();requestAnimationFrame(syncHomeViewport);
  top.innerHTML='<button type="button" class="navback" data-go="nav-back" aria-label="Voltar" title="Voltar">←</button><div class="grow"><div class="title">'+({obra:'Obra',settings:'Ajustes',casa:'Minha Casa'}[tab]||'Minha Casa')+'</div><div class="sub">'+esc(documentVersion())+'</div></div><button type="button" class="navclose" data-go="return-model" aria-label="Voltar à casa" title="Voltar à casa">×</button>';
  const point=a[2]?.startsWith('point-')?utilityModel().find(x=>x.id===a[2].slice(6)):null;
- const html=tab==='marcenaria'?millPage(a[1]):tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():a[1]==='granitos'?granitePage():a[1]==='eletrica'?electricalPage():a[1]==='iluminacao'?electricalPage(true):point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
+ const html=tab==='pia'?piaPage(a[1]):tab==='marcenaria'?millPage(a[1]):tab==='casa'?(!a[1]?homeMenu():a[1]==='execute'?executionHome():a[1]==='map'?mapPage():a[1]==='granitos'?granitePage():a[1]==='eletrica'?electricalPage():a[1]==='iluminacao'?electricalPage(true):point?pointPage(point,netRoom(point)):allPoints(a[2]||'all')):tab==='obra'?work():settings(a[1],a[2]);
  if(target===mainHouseRoute)top.innerHTML='<div class="grow"><div class="title">Minha Casa</div><div class="sub">'+esc(documentVersion())+'</div></div><button class="update-top" data-go="open-update" aria-label="Atualizar aplicativo">'+rotateIcon+'Atualizar</button><button type="button" class="iconbtn share-top" data-go="share-app" aria-label="Compartilhar link do aplicativo" title="Compartilhar link">'+ico('share')+'</button><button class="iconbtn" data-go="#settings" aria-label="Configurações" title="Configurações">'+ico('settings')+'</button>';wrap.innerHTML=html+(storageError?'<p class="warn">'+esc(storageError)+'</p>':'');nav.innerHTML='';nav.hidden=true;content.scrollTop=0;finishPlayerTransition();
  if(tab==='settings'&&a[1]==='update'&&autoCheckUpdate){autoCheckUpdate=false;runUpdate()}
 }
@@ -801,5 +851,5 @@ async function showLabTouch(){
  if(location.hash!==labRoute||!playerActive||cameraMode!=='walk')return;
  labBuild();labOriginalFilters=[walkWorkElectric,walkWorkWater,walkWorkSizes,walkWorkDims,walkGraniteMeasures];labActive=true;document.body.classList.add('casa-lab-touch');labPanel.hidden=false;labSyncWork();labSay('Toque no chão · arraste para olhar');
 }
-history.replaceState(null,'',(location.hash==='#lava-loucas'||/^#(marcenaria|armarios)(\/|$)/.test(location.hash))?location.hash:mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
+history.replaceState(null,'',(/^#pia(\/|$)/.test(location.hash)||location.hash==='#lava-loucas'||/^#(marcenaria|armarios)(\/|$)/.test(location.hash))?location.hash:mainHouseRoute);window.addEventListener('hashchange',()=>renderRoute().catch(viewerError));window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer&&host.style.display==='block'){e.preventDefault();returnToModel()}});renderRoute().catch(viewerError);
 })();
