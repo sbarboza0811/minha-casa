@@ -62,7 +62,7 @@ case 'sofa':return [['Sofá','Com chaise · 3 m no modelo']];
 case 'tv':return [['Painel / rack',m(livingLayout().tv.d)]];
 case 'fridge':return [['Modelo',FRIDGE.name+' · '+FRIDGE.liters+' L'],['Largura × altura × profundidade',[FRIDGE.w,FRIDGE.h,FRIDGE.d].map(m).join(' × ')],['Nicho superior','1,10 m'],['Abertura simulada',FRIDGE.angle+'° por porta'],['Largura aberta de referência',FRIDGE.openW?m(FRIDGE.openW):'Confirmar manual'],['Folga traseira modelada',num(FRIDGE.back*100)+' cm']];
 case 'tower':return [['Torre','0,65 × 0,65 m'],['Altura','2,25 m']];
-case 'dishwasher':return [['Modelo','Electrolux LL14X · Inox'],['Capacidade','14 serviços · 220 V'],['L × A × P','59,8 × 84,5 × 61 cm'],['Nicho mínimo (L × A × P)','64 × 86 × 63 cm'],['Profundidade aberta','121 cm']];
+case 'dishwasher':return [['Modelo','Electrolux LL14X · Inox'],['Capacidade','14 serviços · 220 V'],['L × A × P','59,8 × 84,5 × 61 cm'],['Nicho mínimo (L × A × P)','64 × 86 × 63 cm'],['Profundidade aberta','121 cm'],['Da parede à frente','65 cm fechada · 125 cm aberta']];
 case 'cooktop':return [['Referência do equipamento','75 × 52 cm'],['Recorte','Conferir manual']];
 case 'seats':return [['Assento','80 cm (provisório)'],['Tampo','1,10 m']];
 case 'baththreshold':case 'laundrythreshold':{const a=finishThresholdSpecs().find(x=>x.name.includes(o.r==='lavabo'?'banheiro':'lavanderia'));return [['Material','Preto São Gabriel'],['Dimensão modelada',a?m(a.w)+' × '+m(a.d):'A conferir']]}
@@ -316,7 +316,7 @@ const millViews={
  ['Filtro · 38,5 cm','Porta única e fundo livre para alcançar o registro e a tomada.'],
  ['Coleta dupla · 50 cm','Dois baldes lado a lado saem juntos. A posição permite descartar resíduos sem abrir o gabinete da cuba.'],
  ['Gabinete da cuba · 100 cm','Duas portas sem montante central. O triturador, o aquecedor e o sifão ficam acessíveis.'],
- ['Lava-louças · 64 cm','Electrolux LL14X no piso. Com 86 cm livres sob a saia, sobram 1,5 cm acima e 2,1 cm de cada lado.'],
+ ['Lava-louças · 64 cm','Electrolux LL14X no piso, com 4 cm atrás e a frente alinhada à borda do granito de 65 cm. Com 86 cm livres sob a saia, sobram 1,5 cm acima e 2,1 cm de cada lado.'],
  ['Aéreos','Nicho de 100 × 30 cm sobre a cuba. Guarde pratos e copos nos módulos fechados próximos à máquina.']]],
  fridge:['Café',[1.67,2.49,1.56,1.26,.43],'Uma bancada livre para preparar o café',[
  ['Café · 46 cm de bancada','Xícaras no nicho aberto. A porta inferior dá acesso ao canto e à prateleira em L.'],
@@ -419,7 +419,7 @@ function piaPage(view){
  row('Tramontina Prime 94522/003 · simulação','220 V · 0,75 HP · Ø21,9 × 40,2 cm. Com saída, 28,1 cm. Eixo 16,6 cm abaixo da flange. Base a '+cm(base-k.plinth)+' acima do sóculo, antes de descontar o fundo do armário.')+
  row('Docol Spice Pro Inox · referência','90080576016 · envelope aproximado de 42,9 cm de altura e 25,2 cm de comprimento. Conferir recuo da alavanca, curso da ducha e furação. O botão pneumático do triturador usa uma mangueira de ar e furo de Ø33 mm.')+
  row('Lorenzetti Versátil · modelo do projeto','220 V · 5.500 W · 12,2 × 18,6 × 10 cm. Posição e conexões a conferir na montagem.')+
- row('Electrolux LL14X · 220 V','59,8 × 84,5 × 61 cm. Aberta, ocupa 121 cm mais o recuo traseiro de 3 cm.')+btn('Ver abertura da LL14X','#lava-loucas');
+ row('Electrolux LL14X · 220 V','59,8 × 84,5 × 61 cm. Aberta, ocupa 121 cm mais o recuo traseiro de 4 cm.')+btn('Ver abertura da LL14X','#lava-loucas');
  }
  return '<section style="max-width:620px;margin:auto">'+crumb('Casa','#casa')+'<h1>Pia e instalações</h1><p>São Gabriel · medidas em centímetros</p><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">'+[['Corte',''],['Planta','planta'],['Pontos','pontos'],['Jogar','3d']].map(([t,a])=>btn(t,'#pia'+(a?'/'+a:''),'',(view||'')===a?'btn primary':'btn')).join('')+'</div><svg role="img" aria-label="'+caption+'" viewBox="0 0 360 '+(plan?270:350)+'" style="display:block;background:#f5f9fb;border-radius:16px;width:100%;max-height:450px">'+s+'</svg><p>'+caption+'</p>'+data+'</section>';
 }
@@ -459,7 +459,7 @@ function plinthPage(){
  };
  const first=along('Pia antes da lava-louças','Até a lava-louças',true),last=along('Pia após a lava-louças','Após a lava-louças',true);
  const corner=['Canto da pia',0,first[0][3],null,'wall'];
- return '<h1>Patamar e vãos</h1><div class="card"><strong>Altura de '+cm(KITCHEN_PLINTH)+' cm sobre o piso acabado</strong><p>Recuo de '+cm(KITCHEN_PLINTH_RECESS)+' cm em relação à frente dos armários. As medidas indicam comprimento × profundidade do patamar.</p><small>Use o mesmo zero em cada trecho. As faixas amarelas ficam livres para os eletros.</small></div>'+
+ return '<h1>Patamar e vãos</h1><div class="card"><strong>Altura de '+cm(KITCHEN_PLINTH)+' cm sobre o piso acabado</strong><p>Na pia e no retorno, o armário com portas mede '+cm(SINK_BASE_DEPTH)+' cm e o patamar fica '+cm(SINK_BASE_RECESS)+' cm atrás da frente. O granito de 65 cm avança 2 cm sobre as portas. As medidas indicam comprimento × profundidade do patamar.</p><small>Use o mesmo zero em cada trecho. As faixas amarelas ficam livres para os eletros.</small></div>'+
  section('Ilha · três vãos','Comece na face externa de '+walls[0].id+', do lado da geladeira, e siga até '+walls.at(-1).id+'. As faixas cinza são as paredes.',island)+
  '<p>A alvenaria mede '+cm(back.d)+' cm. O granito avança '+cm(p.IH-back.d)+' cm após '+walls.at(-1).id+'. A base começa a '+cm(PEN_EDGE+KITCHEN_PLINTH_RECESS)+' cm da borda do granito e termina na parede '+back.id+'. Profundidade livre desde a frente da alvenaria de '+cm(back.x-walls[0].x)+' cm. Altura até a parte inferior da saia de '+cm(KITCHEN_BASE_HEIGHT)+' cm sobre a base.</p>'+
  section('Parede da pia','Meça do canto interno do café em direção à torre quente.',[...first,['Lava-louças',first[0][2],last[0][1],null,'gap'],...last])+
@@ -608,7 +608,7 @@ async function showPlayer(room,work,dish=false){
  }else if(dish){
   sinkLayers.dishwasher=true;applySinkVisibility();
   camera.position.set(p.T/2+1.97,walkEye,2.95);
-  controls.target.set(p.T/2+.64,.49,2.88);
+  controls.target.set(p.T/2+LL.back+LL.depth,.49,2.88);
   camera.lookAt(controls.target);const info=document.createElement('div');info.id='llMeasure';
   info.style.cssText='position:absolute;z-index:800;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;font:13px/1.45 system-ui;color:white;background:#142331eb;border-radius:14px;box-shadow:0 4px 12px #0002;padding:8px 13px';
   info.innerHTML='<strong>Electrolux LL14X · 14 serviços</strong><br>59,8 × 84,5 × 61 cm (L × A × P)<br><small style="color:#fff;opacity:1;font-size:12px"></small><br><button type="button" style="border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#17293c;margin:5px 3px 0;font-weight:bold">Abrir porta</button><button type="button" style="border:0;border-radius:8px;padding:7px;background:#334a60;color:white">Recolher medidas</button>';
