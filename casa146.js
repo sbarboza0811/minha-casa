@@ -142,9 +142,9 @@ function rememberFolds(){sh.querySelectorAll('[data-fold]').forEach(x=>{foldOpen
 function graniteSchedule(){
  const wall=p.T/2,low=penLowWidth(),tank=laundrySpec()[0],cm=v=>Number((v*100).toFixed(2)).toLocaleString('pt-BR',{maximumFractionDigits:2}),dim=(a,b)=>cm(a)+' × '+cm(b)+' cm';
  return [
- ['Cozinha — bancada principal da pia',dim(p.K-p.T,.65),cm(PEN_STONE)+' cm','Trecho inicial de 60 × 60 cm; restante com 65 cm de profundidade. Altura '+cm(PEN_LOW)+' cm. TriPlus 84 × 48 × 25 cm sob a pedra. Recorte somente pelo gabarito da cuba.'],
+ ['Cozinha — bancada principal da pia',dim(p.K-p.T,.65),cm(PEN_STONE)+' cm','Trecho inicial de 60 × '+cm(PEN_RETURN_DEPTH)+' cm; restante com 65 cm de profundidade. Altura '+cm(PEN_LOW)+' cm. TriPlus 84 × 48 × 25 cm sob a pedra. Recorte somente pelo gabarito da cuba.'],
  ['Cozinha — retorno da torre quente',dim(towerReturnWidth(),.65),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
- ['Cozinha — bancada do café',dim(CAFE_W,.60),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
+ ['Cozinha — bancada do café',dim(CAFE_W,PEN_RETURN_DEPTH),cm(PEN_STONE)+' cm','Altura '+cm(PEN_LOW)+' cm.'],
  ['Cozinha — saia da bancada da pia',dim(p.K-p.T,GRANITE_APRON-PEN_STONE),cm(GRANITE_TRIM)+' cm','Altura aparente final 4 cm, incluindo tampo. Retorno da torre também com saia.'],
  ['Cozinha — guarnição integrada à pia',dim(SINK_WET_LENGTH,SINK_RIM_WIDTH),cm(PEN_STONE)+' cm','Faixa de 7 cm integrada ao tampo no mesmo nível, sem ressalto nem chapa adicional; não somar à área de pedra.'],
  ['Península — saia lado dos armários',dim(p.IH-PEN_RETURN_DEPTH,GRANITE_APRON-PEN_ISLAND_STONE),cm(GRANITE_TRIM)+' cm','Altura aparente final 4 cm com o tampo de 2 cm. Sem saia do lado das banquetas.'],
@@ -313,15 +313,15 @@ sh.addEventListener('change',e=>{
 
 const millViews={
  sink:['Pia',[2.49,2.28,.54,1.31,2.26],'Acesso direto ao filtro e à hidráulica',[
- ['Filtro · 38,5 cm','Porta única e fundo livre para alcançar o registro e a tomada.'],
+ ['Filtro · '+Number(((1.06-p.T/2-PEN_RETURN_DEPTH)*100).toFixed(1)).toLocaleString('pt-BR')+' cm','Porta única e fundo livre para alcançar o registro e a tomada.'],
  ['Coleta dupla · 50 cm','Dois baldes lado a lado saem juntos. A posição permite descartar resíduos sem abrir o gabinete da cuba.'],
  ['Gabinete da cuba · 100 cm','Duas portas sem montante central. O triturador, o aquecedor e o sifão ficam acessíveis.'],
  ['Lava-louças · 64 cm','Electrolux LL14X no piso, com 4 cm atrás e a frente alinhada à borda do granito de 65 cm. Com 86 cm livres sob a saia, sobram 1,5 cm acima e 2,1 cm de cada lado.'],
  ['Aéreos','Nicho de 100 × 30 cm sobre a cuba. Guarde pratos e copos nos módulos fechados próximos à máquina.']]],
  fridge:['Café',[1.67,2.49,1.56,1.26,.43],'Uma bancada livre para preparar o café',[
- ['Café · 46 cm de bancada','Xícaras no nicho aberto. A porta inferior dá acesso ao canto e à prateleira em L.'],
+ ['Café · 46 × 65 cm','Xícaras no nicho aberto. A porta inferior dá acesso ao canto e à prateleira em L.'],
  ['Geladeira · 110 cm','A largura reservada foi mantida. Confira a ventilação do modelo escolhido.'],
- ['Apoio · 54 cm','Gaveta rasa para temperos acima de duas fundas para potes e mantimentos. A largura inclui os arremates laterais.']]],
+ ['Apoio · 54 × 65 cm','Gaveta rasa para temperos acima de duas fundas para potes e mantimentos. A largura inclui os arremates laterais.']]],
  island:['Ilha',[1.14,1.98,2.9,.65,1.96],'Utensílios perto do cooktop',[
  ['Recuos a partir da borda do granito','Portas, gavetas e arremates sobre os blocos a 2 cm, bloco acabado a 4 cm e corpo do armário a 5 cm.'],
  ['Canto · 90 cm','Duas prateleiras para travessas e peças de uso ocasional. O retorno limita a largura da porta.'],
@@ -459,7 +459,7 @@ function plinthPage(){
  };
  const first=along('Pia antes da lava-louças','Até a lava-louças',true),last=along('Pia após a lava-louças','Após a lava-louças',true);
  const corner=['Canto da pia',0,first[0][3],null,'wall'];
- return '<h1>Patamar e vãos</h1><div class="card"><strong>Altura de '+cm(KITCHEN_PLINTH)+' cm sobre o piso acabado</strong><p>Na pia e no retorno, o armário com portas mede '+cm(SINK_BASE_DEPTH)+' cm e o patamar fica '+cm(SINK_BASE_RECESS)+' cm atrás da frente. O granito de 65 cm avança 2 cm sobre as portas. As medidas indicam comprimento × profundidade do patamar.</p><small>Use o mesmo zero em cada trecho. As faixas amarelas ficam livres para os eletros.</small></div>'+
+ return '<h1>Patamar e vãos</h1><div class="card"><strong>Altura de '+cm(KITCHEN_PLINTH)+' cm sobre o piso acabado</strong><p>Na pia, no café e no apoio da geladeira, o armário com portas mede '+cm(SINK_BASE_DEPTH)+' cm e o patamar fica '+cm(SINK_BASE_RECESS)+' cm atrás da frente. O granito de 65 cm avança 2 cm sobre as portas. As medidas indicam comprimento × profundidade do patamar.</p><small>Use o mesmo zero em cada trecho. As faixas amarelas ficam livres para os eletros.</small></div>'+
  section('Ilha · três vãos','Comece na face externa de '+walls[0].id+', do lado da geladeira, e siga até '+walls.at(-1).id+'. As faixas cinza são as paredes.',island)+
  '<p>A alvenaria mede '+cm(back.d)+' cm. O granito avança '+cm(p.IH-back.d)+' cm após '+walls.at(-1).id+'. A base começa a '+cm(PEN_EDGE+KITCHEN_PLINTH_RECESS)+' cm da borda do granito e termina na parede '+back.id+'. Profundidade livre desde a frente da alvenaria de '+cm(back.x-walls[0].x)+' cm. Altura até a parte inferior da saia de '+cm(KITCHEN_BASE_HEIGHT)+' cm sobre a base.</p>'+
  section('Parede da pia','Meça do canto interno do café em direção à torre quente.',[...first,['Lava-louças',first[0][2],last[0][1],null,'gap'],...last])+
